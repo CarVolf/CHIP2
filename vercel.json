@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "sin1"
+  ],
   "services": {
     "chip-dashboard-api": {
       "root": "chip-dashboard-api",
@@ -9,11 +12,26 @@
     "chip-dashboard-web": {
       "root": "chip-dashboard-web",
       "framework": "vite",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "chip-dashboard-api" } },
-    { "source": "/(.*)", "destination": { "service": "chip-dashboard-web" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "chip-dashboard-api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "chip-dashboard-web"
+      }
+    }
   ]
 }
