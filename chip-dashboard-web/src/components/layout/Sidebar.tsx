@@ -1,7 +1,7 @@
 import { ArrowRightOnRectangle, EllipsisHorizontal, SidebarLeft } from "@medusajs/icons"
 import { Avatar, DropdownMenu, IconButton, Text, Tooltip, clx, toast } from "@medusajs/ui"
 import { NavLink, useNavigate, useParams } from "react-router"
-import { useLogout, useMe, useMeta } from "@/lib/api"
+import { useAdminUsers, useLogout, useMe, useMeta } from "@/lib/api"
 import { ADMINISTRATION, DashboardIcon, OPERATIONS, PROGRAM_ORDER, programIcon, type Icon } from "@/lib/nav"
 
 function Item({
@@ -70,6 +70,10 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const { state = "rajasthan" } = useParams()
   const { data: meta } = useMeta()
   const st = meta?.states.find((s) => s.key === state)
+  const { data: me } = useMe()
+  const admin = !!me && me.role === "State Admin" && me.status === "active"
+  // Admins see how many registrations are waiting, on the Settings item.
+  const pending = useAdminUsers("pending", admin).data?.users.length ?? 0
   const programs = PROGRAM_ORDER.map((k) => meta?.programs.find((p) => p.key === k)).filter((p) => !!p)
 
   return (
@@ -115,7 +119,14 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         ))}
         <Section label="Administration" collapsed={collapsed} />
         {ADMINISTRATION.map((n) => (
-          <Item key={n.key} to={`/${state}/${n.key}`} label={n.label} icon={n.icon} collapsed={collapsed} />
+          <Item
+            key={n.key}
+            to={`/${state}/${n.key}`}
+            label={n.label}
+            icon={n.icon}
+            collapsed={collapsed}
+            badge={n.key === "settings" && pending ? pending : undefined}
+          />
         ))}
       </nav>
 

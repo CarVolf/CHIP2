@@ -1,7 +1,6 @@
-import { CheckCircle, Users, XCircle } from "@medusajs/icons"
-import { Button, Select, Table, Text, toast, usePrompt } from "@medusajs/ui"
+import { ArrowPath, CheckCircle, Users, XCircle } from "@medusajs/icons"
+import { Button, IconButton, Select, Table, Text, Tooltip, toast, usePrompt } from "@medusajs/ui"
 import { useState } from "react"
-import { usePageHeader } from "@/components/layout/AppShell"
 import { Card, EmptyState, ErrorState, Segmented, SkeletonBlock } from "@/components/ui"
 import { ApiError, useAdminUsers, useAuthOptions, useMe, useReviewUser } from "@/lib/api"
 import type { User, UserStatus } from "@/lib/types"
@@ -21,9 +20,9 @@ const STATUS_COLOR: Record<UserStatus, string> = {
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
-export function UsersPage() {
+/** Settings → User approvals: State Admins review and manage dashboard accounts. */
+export function UserApprovals() {
   const { data: me } = useMe()
-  usePageHeader("Platform Users", "Administration / Dashboard accounts")
   if (me && (me.role !== "State Admin" || me.status !== "active"))
     return (
       <Card>
@@ -37,26 +36,42 @@ export function UsersPage() {
 
 function AdminUsers({ me }: { me: User | null | undefined }) {
   const [tab, setTab] = useState<UserStatus>("pending")
-  const { data, error, refetch, isPending } = useAdminUsers(tab)
-  const pendingCount = useAdminUsers("pending").data?.users.length
+  const { data, error, refetch, isPending, isFetching } = useAdminUsers(tab)
+  const pending = useAdminUsers("pending")
+  const pendingCount = pending.data?.users.length
 
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div>
           <Text weight="plus" className="text-[16px]">
-            Dashboard accounts
+            User approvals
           </Text>
           <Text size="small" className="text-ui-fg-subtle">
             Review registration requests for your state and manage who can sign in.
           </Text>
         </div>
-        <Segmented
-          label="Account status"
-          options={TABS.map((t) => ({ value: t.value, label: t.value === "pending" && pendingCount ? `${t.label} (${pendingCount})` : t.label }))}
-          value={tab}
-          onChange={setTab}
-        />
+        <div className="flex items-center gap-2">
+          <Segmented
+            label="Account status"
+            options={TABS.map((t) => ({ value: t.value, label: t.value === "pending" && pendingCount ? `${t.label} (${pendingCount})` : t.label }))}
+            value={tab}
+            onChange={setTab}
+          />
+          <Tooltip content="Refresh">
+            <IconButton
+              size="small"
+              aria-label="Refresh list"
+              onClick={() => {
+                refetch()
+                pending.refetch()
+              }}
+              isLoading={isFetching}
+            >
+              <ArrowPath />
+            </IconButton>
+          </Tooltip>
+        </div>
       </Card>
       <Card>
         {error ? (
@@ -75,9 +90,8 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
                   <Table.HeaderCell>Name</Table.HeaderCell>
                   <Table.HeaderCell>Role</Table.HeaderCell>
                   <Table.HeaderCell>District</Table.HeaderCell>
-                  <Table.HeaderCell>Employee ID</Table.HeaderCell>
-                  <Table.HeaderCell>Mobile</Table.HeaderCell>
-                  <Table.HeaderCell>{tab === "active" ? "Last sign-in" : "Requested"}</Table.HeaderCell>
+                  <Table.HeaderCell>Employee ID · Mobile</Table.HeaderCell>
+                  <Table.HeaderCell className="whitespace-nowrap">{tab === "active" ? "Last sign-in" : "Requested"}</Table.HeaderCell>
                   <Table.HeaderCell className="text-right">Actions</Table.HeaderCell>
                 </Table.Row>
               </Table.Header>
@@ -141,7 +155,7 @@ function UserRow({ u, self }: { u: User; self: boolean }) {
       <Table.Cell>
         {u.status === "pending" ? (
           <Select size="small" value={role} onValueChange={setRole}>
-            <Select.Trigger className="min-w-[170px]" aria-label={`Role for ${u.name}`}>
+            <Select.Trigger className="min-w-[160px]" aria-label={`Role for ${u.name}`}>
               <Select.Value />
             </Select.Trigger>
             <Select.Content>
@@ -157,9 +171,11 @@ function UserRow({ u, self }: { u: User; self: boolean }) {
         )}
       </Table.Cell>
       <Table.Cell>{u.district || <span className="text-ui-fg-muted">State level</span>}</Table.Cell>
-      <Table.Cell className="tabular">{u.employeeId}</Table.Cell>
-      <Table.Cell className="tabular">{u.mobile.replace(/(\d{5})(\d{5})/, "$1 $2")}</Table.Cell>
-      <Table.Cell className="tabular">{when}</Table.Cell>
+      <Table.Cell className="tabular whitespace-nowrap">
+        <div>{u.employeeId}</div>
+        <div className="text-ui-fg-muted text-xs">{u.mobile.replace(/(\d{5})(\d{5})/, "$1 $2")}</div>
+      </Table.Cell>
+      <Table.Cell className="tabular whitespace-nowrap">{when}</Table.Cell>
       <Table.Cell className="text-right">
         {self ? null : u.status === "pending" ? (
           <div className="flex justify-end gap-2">
