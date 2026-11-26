@@ -7,7 +7,6 @@ import { useCascade, useGeo, useMeta } from "@/lib/api"
 import { formatInt, formatShort } from "@/lib/format"
 import type { CascadeBreakdown, ConversionStatus, Program } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
-import { CascadeDrill } from "./CascadeDrill"
 
 type Stage = { name: string; value: number }
 type Compare = "off" | "period" | "cascade"
@@ -39,7 +38,6 @@ export function CascadeTab() {
   const stateName = meta?.states.find((s) => s.key === state)?.name ?? ""
   const [cat, setCat] = useState(0)
   const [selected, setSelected] = useState(1) // stage whose inflow the table explains
-  const [drill, setDrill] = useState<number | null>(null)
   const [period, setPeriod] = useState(0)
   const [compare, setCompare] = useState<Compare>("off")
 
@@ -56,15 +54,8 @@ export function CascadeTab() {
   const pickCategory = (i: number) => {
     setCat(i)
     setSelected(1)
-    setDrill(null)
   }
-  const pickStage = (i: number) => {
-    if (i === selected) setDrill(i)
-    else {
-      setSelected(i)
-      setDrill(null)
-    }
-  }
+  const pickStage = (i: number) => setSelected(i)
 
   const compareOptions = [
     { value: "off" as const, label: "No compare" },
@@ -169,7 +160,7 @@ export function CascadeTab() {
               <li className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: tint(STATUS_COLORS.low, 62) }} />Critical · below 70%</li>
             </ul>
             <Text size="xsmall" className="text-ui-fg-muted mt-3">
-              Click a stage to show its drop-off in the table. Click it again to drill down by geography.
+              Click a stage to show its drop-off in the table.
             </Text>
           </div>
         </Card>
@@ -203,26 +194,16 @@ export function CascadeTab() {
         </Card>
       </div>
 
-      {drill !== null ? (
-        <CascadeDrill
-          state={state}
-          stageIndex={drill}
-          stage={stages[drill]!}
-          stageVs={drill ? Math.round((vals[drill]! / vals[drill - 1]!) * 100) : 100}
-          onClose={() => setDrill(null)}
-        />
-      ) : (
-        <DropOffTable
-          program={program}
-          stages={stages}
-          tableStage={tableStage}
-          big={big}
-          onStage={(i) => setSelected(i)}
-          query={breakdown}
-          cascadeName={cascade.name}
-          stateKey={state}
-        />
-      )}
+      <DropOffTable
+        program={program}
+        stages={stages}
+        tableStage={tableStage}
+        big={big}
+        onStage={(i) => setSelected(i)}
+        query={breakdown}
+        cascadeName={cascade.name}
+        stateKey={state}
+      />
     </div>
   )
 }
@@ -339,7 +320,7 @@ function Funnel({
                 style={rowStyle}
                 onClick={() => onPick?.(i)}
                 aria-pressed={on}
-                aria-label={`Stage ${i + 1}: ${s.name}${on ? " (selected — press again to drill down)" : ""}`}
+                aria-label={`Stage ${i + 1}: ${s.name}${on ? " (selected)" : ""}`}
               >
                 {body}
               </button>
