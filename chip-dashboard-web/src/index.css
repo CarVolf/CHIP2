@@ -1,0 +1,126 @@
+@import "@fontsource-variable/geist";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * CHIP design tokens (from the Samasta prototype) mapped onto Medusa UI's
+ * theme variables, so every Medusa component picks up the CHIP palette.
+ * Medusa reads --bg-*, --fg-*, --border-* and --button-* variables; the
+ * --chip-* ones are used by our own components.
+ */
+@layer base {
+  :root {
+    --chip-primary: #3768b5;
+    --chip-primary-hover: #2c5391;
+    --chip-primary-50: #e7f0ff;
+    --chip-primary-100: #cbdeff;
+    --chip-success: #3d8c40;
+    --chip-warning: #dcb117;
+    --chip-warning-ink: #8a6d00;
+    --chip-error: #e42d23;
+    --chip-info: #056985;
+    --chip-canvas: #fafafa;
+
+    --bg-base: #ffffff;
+    --bg-base-hover: #f5f5f5;
+    --bg-base-pressed: #eeeeee;
+    --bg-subtle: #f6f6f8;
+    --bg-subtle-hover: #eeeeee;
+    --bg-component: #f5f5f5;
+    --bg-component-hover: #eeeeee;
+    --bg-field: #ffffff;
+    --bg-field-hover: #fafafa;
+    --bg-highlight: #e7f0ff;
+    --bg-highlight-hover: #cbdeff;
+    --bg-interactive: #3768b5;
+
+    --fg-base: #212121;
+    --fg-subtle: #606060;
+    --fg-muted: #9e9e9e;
+    --fg-interactive: #3768b5;
+    --fg-interactive-hover: #2c5391;
+    --fg-error: #e42d23;
+
+    --border-base: #e0e0e0;
+    --border-strong: #bfbfbf;
+    --border-interactive: #3768b5;
+
+    --button-inverted: #3768b5;
+    --button-inverted-hover: #2c5391;
+    --button-inverted-pressed: #24467a;
+    --buttons-inverted: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #2c5391;
+    --buttons-inverted-focus: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #2c5391, 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(55, 104, 181, 0.6);
+    --borders-interactive-with-focus: 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #3768b5, 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(55, 104, 181, 0.5);
+    --borders-interactive-with-active: 0px 0px 0px 1px #3768b5, 0px 0px 0px 4px rgba(55, 104, 181, 0.2);
+  }
+
+  .dark {
+    --chip-primary: #6b97dc;
+    --chip-primary-hover: #8fb4e8;
+    --chip-primary-50: rgba(107, 151, 220, 0.14);
+    --chip-primary-100: rgba(107, 151, 220, 0.24);
+    --chip-success: #5cb860;
+    --chip-warning: #e6c13a;
+    --chip-warning-ink: #e6c13a;
+    --chip-error: #f0645c;
+    --chip-info: #48c9f0;
+    --chip-canvas: #0e1013;
+
+    --bg-base: #16191e;
+    --bg-base-hover: #1d2128;
+    --bg-base-pressed: #232831;
+    --bg-subtle: #0e1013;
+    --bg-subtle-hover: #1a1d23;
+    --bg-component: #1d2128;
+    --bg-component-hover: #232831;
+    --bg-field: #1a1d23;
+    --bg-field-hover: #1f232a;
+    --bg-highlight: rgba(107, 151, 220, 0.14);
+    --bg-highlight-hover: rgba(107, 151, 220, 0.22);
+    --bg-interactive: #6b97dc;
+
+    --fg-base: #eceef2;
+    --fg-subtle: #a7adb8;
+    --fg-muted: #6f7682;
+    --fg-interactive: #8fb4e8;
+    --fg-interactive-hover: #b5cdf0;
+    --fg-error: #f0645c;
+
+    --border-base: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-interactive: #6b97dc;
+
+    --button-inverted: #3768b5;
+    --button-inverted-hover: #4677c4;
+    --button-inverted-pressed: #2c5391;
+    --buttons-inverted: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.16) inset, 0px 0px 0px 1px #2c5391;
+    --buttons-inverted-focus: 0px 0px 0px 1px #2c5391, 0px 0px 0px 2px #16191e, 0px 0px 0px 4px rgba(107, 151, 220, 0.7);
+    --borders-interactive-with-focus: 0px 0px 0px 1px #6b97dc, 0px 0px 0px 2px #16191e, 0px 0px 0px 4px rgba(107, 151, 220, 0.6);
+    --borders-interactive-with-active: 0px 0px 0px 1px #6b97dc, 0px 0px 0px 4px rgba(107, 151, 220, 0.25);
+  }
+
+  html {
+    font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-ui-bg-subtle text-ui-fg-base;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Medusa UI 4.x ships Tailwind 4 class names; this one has no Tailwind 3
+   equivalent, so define it (hides the outline but keeps it for forced-colors). */
+@layer utilities {
+  .outline-hidden {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+}

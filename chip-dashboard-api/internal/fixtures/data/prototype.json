@@ -1,0 +1,4813 @@
+{
+ "SCALE": [
+  "#E7F0FF",
+  "#CBDEFF",
+  "#8FB4E8",
+  "#5486C9",
+  "#2C5391"
+ ],
+ "MONTHS": [
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul"
+ ],
+ "METRICS": {
+  "anc": {
+   "label": "ANC4+ coverage",
+   "low": 48,
+   "high": 92,
+   "lo": "48%",
+   "hi": "92%"
+  },
+  "imm": {
+   "label": "Full immunization",
+   "low": 78,
+   "high": 99,
+   "lo": "78%",
+   "hi": "99%"
+  },
+  "ncd": {
+   "label": "NCD screening",
+   "low": 34,
+   "high": 88,
+   "lo": "34%",
+   "hi": "88%"
+  }
+ },
+ "KPI_DEFS": [
+  {
+   "label": "Registered population",
+   "target": 1939340,
+   "fmt": "int",
+   "color": "var(--color-program-geography)",
+   "trend": "12.4%",
+   "up": true,
+   "note": "97% of projected 2026 base",
+   "seed": 3
+  },
+  {
+   "label": "Full immunization",
+   "target": 94.2,
+   "fmt": "pct",
+   "color": "var(--color-secondary)",
+   "trend": "4.1 pp",
+   "up": true,
+   "note": "State target 95% by Mar 2027",
+   "seed": 11
+  },
+  {
+   "label": "ANC4+ coverage",
+   "target": 66.9,
+   "fmt": "pct",
+   "color": "var(--color-program-mh)",
+   "trend": "2.3 pp",
+   "up": true,
+   "note": "3 districts below 55% floor",
+   "seed": 7
+  },
+  {
+   "label": "mCPR",
+   "target": 56.9,
+   "fmt": "pct",
+   "color": "var(--color-program-fp)",
+   "trend": "1.4 pp",
+   "up": true,
+   "note": "Unmet need down to 16.6%",
+   "seed": 19
+  },
+  {
+   "label": "High-risk pregnancies",
+   "target": 1324,
+   "fmt": "int",
+   "color": "var(--color-error)",
+   "trend": "6.0%",
+   "up": false,
+   "note": "42 follow-ups unassigned",
+   "seed": 5
+  },
+  {
+   "label": "NCD screenings",
+   "target": 1889560,
+   "fmt": "int",
+   "color": "var(--color-program-dhs)",
+   "trend": "2,480",
+   "up": true,
+   "note": "Added today across 30 districts",
+   "seed": 23
+  }
+ ],
+ "TREND": [
+  86,
+  87.1,
+  88,
+  88.6,
+  89.4,
+  90.2,
+  90.9,
+  91.6,
+  92.2,
+  92.9,
+  93.6,
+  94.2
+ ],
+ "REG": [
+  128,
+  134,
+  141,
+  139,
+  152,
+  161,
+  158,
+  167,
+  174,
+  181,
+  177,
+  189
+ ],
+ "DISEASES": [
+  {
+   "name": "Hypertension",
+   "v": 642180,
+   "color": "var(--color-chart-2)"
+  },
+  {
+   "name": "Diabetes",
+   "v": 418940,
+   "color": "var(--color-chart-1)"
+  },
+  {
+   "name": "Anaemia",
+   "v": 386220,
+   "color": "var(--color-program-mh)"
+  },
+  {
+   "name": "Tuberculosis",
+   "v": 62410,
+   "color": "var(--color-chart-5)"
+  },
+  {
+   "name": "Oral cancer",
+   "v": 28900,
+   "color": "var(--color-chart-3)"
+  },
+  {
+   "name": "Cervical cancer",
+   "v": 21340,
+   "color": "var(--color-chart-4)"
+  }
+ ],
+ "PROGRAMS": [
+  {
+   "key": "dhs",
+   "name": "Digital Health Survey",
+   "icon": "#i-dhs",
+   "color": "var(--color-program-dhs)",
+   "tint": "color-mix(in srgb, #D9A401 12%, transparent)",
+   "pct": 85.4,
+   "target": "18.6L households",
+   "pending": 1204,
+   "updated": "12 min ago",
+   "status": "active",
+   "statusLabel": "On track",
+   "cta": "Open DHS"
+  },
+  {
+   "key": "fp",
+   "name": "Family Planning",
+   "icon": "#i-fp",
+   "color": "var(--color-program-fp)",
+   "tint": "color-mix(in srgb, #9333EA 12%, transparent)",
+   "pct": 71.2,
+   "target": "7.32L EC",
+   "pending": 486,
+   "updated": "34 min ago",
+   "status": "active",
+   "statusLabel": "On track",
+   "cta": "Open FP"
+  },
+  {
+   "key": "mh",
+   "name": "Maternal Health",
+   "icon": "#i-mh",
+   "color": "var(--color-program-mh)",
+   "tint": "color-mix(in srgb, #FF00A1 12%, transparent)",
+   "pct": 66.9,
+   "target": "2.14L ANC",
+   "pending": 1342,
+   "updated": "8 min ago",
+   "status": "pending",
+   "statusLabel": "At risk",
+   "cta": "Open MH"
+  },
+  {
+   "key": "ncd",
+   "name": "NCD - CBAC",
+   "icon": "#i-ncd",
+   "color": "#2563EB",
+   "tint": "color-mix(in srgb, #2563EB 12%, transparent)",
+   "pct": 58.3,
+   "target": "32.4L adults",
+   "pending": 2870,
+   "updated": "3 min ago",
+   "status": "pending",
+   "statusLabel": "Behind",
+   "cta": "Open NCD"
+  },
+  {
+   "key": "ch",
+   "name": "Child Health",
+   "icon": "#i-ch",
+   "color": "var(--color-program-ch)",
+   "tint": "color-mix(in srgb, #EA580C 12%, transparent)",
+   "pct": 89.1,
+   "target": "1.02L HBNC",
+   "pending": 218,
+   "updated": "21 min ago",
+   "status": "active",
+   "statusLabel": "On track",
+   "cta": "Open CH"
+  },
+  {
+   "key": "imm",
+   "name": "Immunization",
+   "icon": "#i-imm",
+   "color": "#16A34A",
+   "tint": "color-mix(in srgb, #16A34A 12%, transparent)",
+   "pct": 94.2,
+   "target": "9.4L children",
+   "pending": 96,
+   "updated": "6 min ago",
+   "status": "approved",
+   "statusLabel": "Ahead",
+   "cta": "Open RI"
+  },
+  {
+   "key": "larvae",
+   "name": "Larvae Survey",
+   "icon": "#i-larvae",
+   "color": "#0D9488",
+   "tint": "color-mix(in srgb, #0D9488 12%, transparent)",
+   "pct": 76.5,
+   "target": "9.8L households",
+   "pending": 640,
+   "updated": "14 min ago",
+   "status": "active",
+   "statusLabel": "On track",
+   "cta": "Open Larvae"
+  },
+  {
+   "key": "sicklecell",
+   "name": "Sickle Cell",
+   "icon": "#i-sickle",
+   "color": "#DC2626",
+   "tint": "color-mix(in srgb, #DC2626 12%, transparent)",
+   "pct": 62.8,
+   "target": "4.1L screened",
+   "pending": 912,
+   "updated": "9 min ago",
+   "status": "pending",
+   "statusLabel": "Behind",
+   "cta": "Open Sickle Cell"
+  }
+ ],
+ "PROG": {
+  "dhs": {
+   "label": "Digital Health Survey",
+   "sub": "Karnataka · survey coverage and field action",
+   "groups": [
+    {
+     "label": "User activity issues",
+     "items": [
+      {
+       "name": "Inactive ASHA",
+       "desc": "Data not updated in the last 15 days and under 80% survey completion",
+       "value": "1,226",
+       "delta": "216",
+       "up": true,
+       "bad": true,
+       "indicator": "Active ASHA vs assigned"
+      },
+      {
+       "name": "ASHA with zero registration",
+       "desc": "ASHA areas reporting no registrations this cycle",
+       "value": "125",
+       "delta": "18",
+       "up": false,
+       "bad": false,
+       "indicator": "Registered population vs census"
+      }
+     ]
+    },
+    {
+     "label": "DHS coverage issues",
+     "items": [
+      {
+       "name": "Low registration rate",
+       "desc": "ASHA areas below 50% registration against target",
+       "value": "1,226",
+       "delta": "45",
+       "up": true,
+       "bad": true,
+       "indicator": "Registered population vs census"
+      },
+      {
+       "name": "Low survey rate",
+       "desc": "ASHA areas below 80% survey against registered",
+       "value": "1,142",
+       "delta": "63",
+       "up": false,
+       "bad": false,
+       "indicator": "Surveyed vs registered"
+      },
+      {
+       "name": "Zero ABHA",
+       "desc": "ASHA areas with no ABHA created or linked",
+       "value": "125",
+       "delta": "12",
+       "up": true,
+       "bad": true,
+       "indicator": "ABHA created vs registered"
+      }
+     ]
+    },
+    {
+     "label": "Health risk factors",
+     "items": [
+      {
+       "name": "High alcohol usage",
+       "desc": "Population with alcohol use prevalence above 40%",
+       "value": "6,26,686",
+       "delta": "4,210",
+       "up": true,
+       "bad": true,
+       "indicator": "Alcohol prevalence rate"
+      },
+      {
+       "name": "High smoking prevalence",
+       "desc": "Population with smoking prevalence above 13%",
+       "value": "34,645",
+       "delta": "1,120",
+       "up": false,
+       "bad": false,
+       "indicator": "Smoking prevalence rate"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Registered Population",
+    "Estimated Population"
+   ],
+   "pvCols": [
+    "Registered Population",
+    "Estimated Population"
+   ],
+   "pv": [
+    {
+     "label": "Coverage & Demographic",
+     "items": [
+      "Registered / Target Population",
+      "Health Survey Completion",
+      "ABHA Verified",
+      "Average Family Size",
+      "Sex Ratio",
+      "Age Sex Distribution",
+      "Current Marriage Prevalence",
+      "Early Marriage Prevalence (Female)",
+      "Vulnerable Population"
+     ]
+    },
+    {
+     "label": "Education & Occupation Status",
+     "items": [
+      "Literacy Rate",
+      "Higher Education (12th and above)",
+      "School Dropout (6–14 years)",
+      "Employed Population",
+      "Unemployed Population",
+      "Daily Wage Earners",
+      "Government Employment",
+      "Migrant Workers"
+     ]
+    },
+    {
+     "label": "Health Conditions & Risk Behavior",
+     "items": [
+      "Hypertension Prevalence",
+      "Diabetes Prevalence",
+      "Tobacco Use",
+      "Alcohol Use",
+      "Anaemia Prevalence",
+      "TB Symptomatic",
+      "Disability Reported"
+     ]
+    },
+    {
+     "label": "Living & Social Conditions",
+     "items": [
+      "Households with Toilet",
+      "Piped Water Access",
+      "LPG as Cooking Fuel",
+      "Electrified Households",
+      "Pucca Housing",
+      "Ration Card Coverage"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "registered",
+     "name": "Registered Population",
+     "base": 11800,
+     "vol": 0.26,
+     "cum": 58412600
+    },
+    {
+     "key": "surveyed",
+     "name": "Surveyed Population",
+     "base": 9240,
+     "vol": 0.3,
+     "cum": 46390400
+    },
+    {
+     "key": "abha",
+     "name": "ABHA Created / Linked",
+     "base": 7410,
+     "vol": 0.36,
+     "cum": 33105700
+    },
+    {
+     "key": "deleted",
+     "name": "Deleted Population",
+     "base": 462,
+     "vol": 0.5,
+     "cum": 442300
+    },
+    {
+     "key": "death",
+     "name": "Death",
+     "base": 158,
+     "vol": 0.55,
+     "cum": 154800,
+     "solo": true
+    }
+   ]
+  },
+  "fp": {
+   "label": "Family Planning",
+   "sub": "Karnataka · eligible couple coverage and method uptake",
+   "groups": [
+    {
+     "label": "User activity issues",
+     "items": [
+      {
+       "name": "Inactive ASHA",
+       "desc": "No family planning entries in the last 15 days",
+       "value": "864",
+       "delta": "112",
+       "up": true,
+       "bad": true,
+       "indicator": "Active ASHA vs assigned"
+      },
+      {
+       "name": "EC not followed up",
+       "desc": "Eligible couples with no counselling visit this quarter",
+       "value": "3,412",
+       "delta": "204",
+       "up": false,
+       "bad": false,
+       "indicator": "EC followed up vs registered"
+      }
+     ]
+    },
+    {
+     "label": "FP coverage issues",
+     "items": [
+      {
+       "name": "Low EC survey rate",
+       "desc": "ASHA areas below 70% eligible couple survey against target",
+       "value": "986",
+       "delta": "38",
+       "up": true,
+       "bad": true,
+       "indicator": "Eligible couples surveyed vs target"
+      },
+      {
+       "name": "Zero ANTARA uptake",
+       "desc": "Sub centres reporting no ANTARA doses this cycle",
+       "value": "212",
+       "delta": "26",
+       "up": false,
+       "bad": false,
+       "indicator": "ANTARA uptake vs eligible"
+      },
+      {
+       "name": "Low LARC adoption",
+       "desc": "Blocks below 40% of the LARC target",
+       "value": "148",
+       "delta": "9",
+       "up": true,
+       "bad": true,
+       "indicator": "LARC adoption vs target"
+      }
+     ]
+    },
+    {
+     "label": "Service delivery risks",
+     "items": [
+      {
+       "name": "PPIUCD drop-off",
+       "desc": "Facilities where PPIUCD insertions fell over 25% month-on-month",
+       "value": "62",
+       "delta": "14",
+       "up": true,
+       "bad": true,
+       "indicator": "PPIUCD adoption trend"
+      },
+      {
+       "name": "Sterilisation backlog",
+       "desc": "Registered cases waiting beyond 30 days for a camp date",
+       "value": "1,284",
+       "delta": "96",
+       "up": false,
+       "bad": false,
+       "indicator": "Sterilisation cases pending"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Eligible Couples Surveyed",
+    "Eligible Couples Listed"
+   ],
+   "pvCols": [
+    "Couples Surveyed",
+    "Couples Listed"
+   ],
+   "pv": [
+    {
+     "label": "Eligible Couple Coverage",
+     "items": [
+      "Eligible Couples Listed",
+      "Eligible Couples Surveyed",
+      "1st Follow-up Completed",
+      "Routine Follow-up Completed"
+     ]
+    },
+    {
+     "label": "Fertility & Unmet Need",
+     "items": [
+      "Total Fertility Rate",
+      "Unmet Need for Spacing",
+      "Unmet Need for Limiting",
+      "Couples with No Living Child",
+      "Couples with One Child",
+      "Couples with Two Children",
+      "Birth Interval Under 24 Months",
+      "Teenage Pregnancy Share"
+     ]
+    },
+    {
+     "label": "Contraceptive Prevalence",
+     "items": [
+      "Modern Contraceptive Prevalence",
+      "Traditional Method Use",
+      "Condom Use",
+      "Oral Pill Use",
+      "Injectable Use",
+      "No Method in Use"
+     ]
+    },
+    {
+     "label": "Method-Specific Use & Post-Partum FP",
+     "items": [
+      "ANTARA Uptake",
+      "IUCD Adoption",
+      "PPIUCD Adoption",
+      "PAIUCD Adoption",
+      "Female Sterilization",
+      "Male Sterilization",
+      "PPS and PAS"
+     ]
+    },
+    {
+     "label": "Continuation & Quality of Care",
+     "items": [
+      "ANTARA Dose 2 Continuation",
+      "ANTARA Dose 3 Continuation",
+      "IUCD Removal Rate",
+      "Side-effect Reported",
+      "Counselling Completed",
+      "Method Switch Rate",
+      "Client Satisfaction Recorded"
+     ]
+    },
+    {
+     "label": "Follow-up of Services",
+     "items": [
+      "EC Followed Up in Cycle"
+     ]
+    },
+    {
+     "label": "Method Initiation and Continuation",
+     "items": [
+      "New Acceptors",
+      "Continuing Users",
+      "Discontinued Users"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "mw",
+     "name": "Currently Married Women (15-49 Years)",
+     "base": 2140,
+     "vol": 0.24,
+     "cum": 10272000
+    },
+    {
+     "key": "couples",
+     "name": "Total Couple Surveyed",
+     "base": 1960,
+     "vol": 0.27,
+     "cum": 9408000
+    },
+    {
+     "key": "eligible",
+     "name": "Eligible Couples Surveyed",
+     "base": 1620,
+     "vol": 0.3,
+     "cum": 7776000
+    },
+    {
+     "key": "ipw",
+     "name": "Identified Pregnant Women",
+     "base": 210,
+     "vol": 0.4,
+     "cum": 1008000
+    },
+    {
+     "key": "inactive",
+     "name": "Inactive / Closed EC",
+     "base": 84,
+     "vol": 0.42,
+     "cum": 403200
+    },
+    {
+     "key": "antara",
+     "name": "ANTARA Adoption",
+     "base": 96,
+     "vol": 0.46,
+     "cum": 460800
+    },
+    {
+     "key": "iucd",
+     "name": "IUCD Adoption",
+     "base": 128,
+     "vol": 0.44,
+     "cum": 614400
+    },
+    {
+     "key": "chhaya",
+     "name": "Chhaya",
+     "base": 52,
+     "vol": 0.46,
+     "cum": 249600
+    },
+    {
+     "key": "fster",
+     "name": "Female Sterilization (Including PPS +PAS)",
+     "base": 244,
+     "vol": 0.38,
+     "cum": 1171200
+    },
+    {
+     "key": "mster",
+     "name": "Male Sterilization",
+     "base": 9.6,
+     "vol": 0.55,
+     "cum": 46080
+    },
+    {
+     "key": "ppiucd",
+     "name": "PPIUCD +PAIUCD Adoption",
+     "base": 58,
+     "vol": 0.48,
+     "cum": 278400
+    },
+    {
+     "key": "instdel",
+     "name": "Institutional Delivery",
+     "base": 168,
+     "vol": 0.34,
+     "cum": 806400
+    },
+    {
+     "key": "moderncontra",
+     "name": "Modern Contraceptive",
+     "base": 620,
+     "vol": 0.3,
+     "cum": 2976000
+    },
+    {
+     "key": "ocp",
+     "name": "OCP Distribution",
+     "base": 340,
+     "vol": 0.32,
+     "cum": 1632000
+    },
+    {
+     "key": "condom",
+     "name": "Condom Distribution",
+     "base": 480,
+     "vol": 0.3,
+     "cum": 2304000
+    },
+    {
+     "key": "ecfu",
+     "name": "EC Followed Up",
+     "base": 1180,
+     "vol": 0.32,
+     "cum": 5664000
+    }
+   ]
+  },
+  "mh": {
+   "label": "Maternal Health",
+   "sub": "Karnataka · ANC coverage and delivery outcomes",
+   "groups": [
+    {
+     "label": "Registration issues",
+     "items": [
+      {
+       "name": "Late pregnancy registration",
+       "desc": "Registrations after 12 weeks of gestation",
+       "value": "2,140",
+       "delta": "168",
+       "up": true,
+       "bad": true,
+       "indicator": "Early registration vs total"
+      },
+      {
+       "name": "Pregnancies not registered",
+       "desc": "Identified pregnant women with no registration record",
+       "value": "486",
+       "delta": "42",
+       "up": false,
+       "bad": false,
+       "indicator": "Registration vs identified"
+      }
+     ]
+    },
+    {
+     "label": "ANC coverage issues",
+     "items": [
+      {
+       "name": "Low ANC4+ completion",
+       "desc": "ASHA areas below 60% ANC4+ against registered",
+       "value": "1,318",
+       "delta": "74",
+       "up": true,
+       "bad": true,
+       "indicator": "4 ANC vs registered"
+      },
+      {
+       "name": "Missed second ANC",
+       "desc": "Pregnancies overdue for the second ANC visit",
+       "value": "2,864",
+       "delta": "212",
+       "up": true,
+       "bad": true,
+       "indicator": "2 ANC vs registered"
+      },
+      {
+       "name": "HRP without follow-up",
+       "desc": "High-risk pregnancies with no visit in 30 days",
+       "value": "342",
+       "delta": "28",
+       "up": false,
+       "bad": false,
+       "indicator": "HRP follow-up vs identified"
+      }
+     ]
+    },
+    {
+     "label": "Delivery and outcome risks",
+     "items": [
+      {
+       "name": "Home deliveries",
+       "desc": "Deliveries recorded outside a health facility",
+       "value": "418",
+       "delta": "36",
+       "up": true,
+       "bad": true,
+       "indicator": "Home delivery vs total"
+      },
+      {
+       "name": "Maternal deaths reported",
+       "desc": "Deaths pending audit closure",
+       "value": "24",
+       "delta": "3",
+       "up": false,
+       "bad": false,
+       "indicator": "Maternal death review"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "ANC Registered",
+    "Estimated Pregnancies"
+   ],
+   "pvCols": [
+    "ANC Registered",
+    "Estimated Pregnancies"
+   ],
+   "pv": [
+    {
+     "label": "ANC Registration",
+     "items": [
+      "ANC Registered",
+      "ANC Registered – Outreach",
+      "ANC Registered – Facility",
+      "ANC Coverage",
+      "ANC Registration First Trimester",
+      "4 ANC Checkups"
+     ]
+    },
+    {
+     "label": "Vaccination of PW",
+     "items": [
+      "TD Dose 1",
+      "TD Dose 2 or Booster"
+     ]
+    },
+    {
+     "label": "Physical Examination",
+     "items": [
+      "Weight Recorded",
+      "Blood Pressure Recorded",
+      "Height Recorded",
+      "Pallor Examination"
+     ]
+    },
+    {
+     "label": "Investigation & Rapid Test",
+     "items": [
+      "Haemoglobin Test",
+      "Urine Albumin Test",
+      "Blood Sugar Test",
+      "HIV Test",
+      "Syphilis Test",
+      "Hepatitis B Test"
+     ]
+    },
+    {
+     "label": "Abdominal Checkup",
+     "items": [
+      "Fundal Height Recorded",
+      "Foetal Heart Rate",
+      "Foetal Presentation",
+      "Foetal Movement",
+      "Abdominal Girth"
+     ]
+    },
+    {
+     "label": "ANC with Concern",
+     "items": [
+      "Severe Anaemia",
+      "Pregnancy-Induced Hypertension",
+      "Gestational Diabetes"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "ipw",
+     "name": "Identified Pregnant Women",
+     "base": 1980,
+     "vol": 0.26,
+     "cum": 9504000
+    },
+    {
+     "key": "pregreg",
+     "name": "Pregnancy Registration",
+     "base": 1840,
+     "vol": 0.28,
+     "cum": 8832000
+    },
+    {
+     "key": "early",
+     "name": "Early Registration",
+     "base": 1290,
+     "vol": 0.32,
+     "cum": 6192000
+    },
+    {
+     "key": "anyanc",
+     "name": "Any ANC",
+     "base": 1900,
+     "vol": 0.28,
+     "cum": 9120000
+    },
+    {
+     "key": "anc1",
+     "name": "1 ANC",
+     "base": 1760,
+     "vol": 0.3,
+     "cum": 8448000
+    },
+    {
+     "key": "anc4",
+     "name": "4 ANC",
+     "base": 1080,
+     "vol": 0.36,
+     "cum": 5184000
+    },
+    {
+     "key": "instdel",
+     "name": "Institutional Delivery",
+     "base": 1620,
+     "vol": 0.3,
+     "cum": 7776000
+    },
+    {
+     "key": "homedel",
+     "name": "Home Delivery",
+     "base": 46,
+     "vol": 0.5,
+     "cum": 220800
+    },
+    {
+     "key": "csection",
+     "name": "C-Section",
+     "base": 380,
+     "vol": 0.34,
+     "cum": 1824000
+    },
+    {
+     "key": "livebirth",
+     "name": "Live Birth",
+     "base": 1580,
+     "vol": 0.28,
+     "cum": 7584000
+    },
+    {
+     "key": "stillbirth",
+     "name": "Still Birth",
+     "base": 9.8,
+     "vol": 0.55,
+     "cum": 47040
+    },
+    {
+     "key": "abortion",
+     "name": "Abortion",
+     "base": 62,
+     "vol": 0.42,
+     "cum": 297600
+    },
+    {
+     "key": "death",
+     "name": "Maternal Death",
+     "base": 1.9,
+     "vol": 0.6,
+     "cum": 9120,
+     "solo": true
+    }
+   ]
+  },
+  "ch": {
+   "label": "Child Health",
+   "sub": "Karnataka · newborn care and infant outcomes",
+   "groups": [
+    {
+     "label": "Field activity issues",
+     "items": [
+      {
+       "name": "HBNC visits not completed",
+       "desc": "Newborns without the full home visit schedule",
+       "value": "1,864",
+       "delta": "142",
+       "up": true,
+       "bad": true,
+       "indicator": "HBNC visits vs live births"
+      },
+      {
+       "name": "Inactive ASHA",
+       "desc": "No child health entries in the last 15 days",
+       "value": "742",
+       "delta": "64",
+       "up": false,
+       "bad": false,
+       "indicator": "Active ASHA vs assigned"
+      }
+     ]
+    },
+    {
+     "label": "Immunization coverage issues",
+     "items": [
+      {
+       "name": "Low BCG coverage",
+       "desc": "Sub centres below 85% BCG against live births",
+       "value": "418",
+       "delta": "22",
+       "up": true,
+       "bad": true,
+       "indicator": "BCG vs live births"
+      },
+      {
+       "name": "Partially immunized infants",
+       "desc": "Children 0–1 year missing one or more doses",
+       "value": "3,124",
+       "delta": "186",
+       "up": true,
+       "bad": true,
+       "indicator": "Fully immunized vs eligible"
+      }
+     ]
+    },
+    {
+     "label": "Newborn risks",
+     "items": [
+      {
+       "name": "Low birth weight cluster",
+       "desc": "Blocks where LBW exceeds 12% of live births",
+       "value": "126",
+       "delta": "11",
+       "up": true,
+       "bad": true,
+       "indicator": "LBW vs live births"
+      },
+      {
+       "name": "Infant deaths reported",
+       "desc": "Deaths pending review closure",
+       "value": "184",
+       "delta": "9",
+       "up": false,
+       "bad": false,
+       "indicator": "Infant death review"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Live Births Registered",
+    "Estimated Live Births"
+   ],
+   "pvCols": [
+    "Live Births Registered",
+    "Estimated Live Births"
+   ],
+   "pv": [
+    {
+     "label": "Child Registration Coverage",
+     "items": [
+      "Live Birth Coverage",
+      "Pending Child Registration Rate"
+     ]
+    },
+    {
+     "label": "Birth Outcomes & Newborn Care",
+     "items": [
+      "Early Initiation of Breastfeeding (EIBF)",
+      "Vitamin K Administration Rate",
+      "Hep B Birth Dose",
+      "Weighed at Birth",
+      "Low Birth Weight (LBW) Rate",
+      "Very Low Birth Weight (VLBW) Rate",
+      "Preterm Birth Rate",
+      "Birth Defect Prevalence"
+     ]
+    },
+    {
+     "label": "HBNC Services",
+     "items": [
+      "HBNC Visit 1 Completed",
+      "Full HBNC Schedule Completed",
+      "Sepsis Referred"
+     ]
+    },
+    {
+     "label": "HBYC Services",
+     "items": [
+      "HBYC Visits Completed"
+     ]
+    },
+    {
+     "label": "Child Death",
+     "items": [
+      "Neonatal Death",
+      "Infant Death",
+      "Under-5 Death",
+      "Death Audited",
+      "Death Pending Review"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "reg07",
+     "name": "Child Registration (0-7 years)",
+     "base": 1640,
+     "vol": 0.28,
+     "cum": 7872000
+    },
+    {
+     "key": "livebirth",
+     "name": "Live Birth",
+     "base": 1580,
+     "vol": 0.28,
+     "cum": 7584000
+    },
+    {
+     "key": "heb0",
+     "name": "HEB 0 Dsoe",
+     "base": 1510,
+     "vol": 0.3,
+     "cum": 7248000
+    },
+    {
+     "key": "preterm",
+     "name": "Preterm Birth",
+     "base": 128,
+     "vol": 0.4,
+     "cum": 614400
+    },
+    {
+     "key": "birthdefect",
+     "name": "Birth Defect",
+     "base": 24,
+     "vol": 0.5,
+     "cum": 115200
+    },
+    {
+     "key": "anyhbnc",
+     "name": "Any HBNC Visits",
+     "base": 1290,
+     "vol": 0.3,
+     "cum": 6192000
+    },
+    {
+     "key": "completehbnc",
+     "name": "Complete HBNC Visit",
+     "base": 980,
+     "vol": 0.32,
+     "cum": 4704000
+    },
+    {
+     "key": "referralhbnc",
+     "name": "Referral - HBNC",
+     "base": 62,
+     "vol": 0.42,
+     "cum": 297600
+    },
+    {
+     "key": "hbyc",
+     "name": "HBYC Visits",
+     "base": 1180,
+     "vol": 0.3,
+     "cum": 5664000
+    },
+    {
+     "key": "completehbyc",
+     "name": "Complete HBYC Visit",
+     "base": 890,
+     "vol": 0.32,
+     "cum": 4272000
+    },
+    {
+     "key": "diarrhea",
+     "name": "Diarrhea Identification",
+     "base": 210,
+     "vol": 0.38,
+     "cum": 1008000
+    },
+    {
+     "key": "referralhbyc",
+     "name": "Referral - HBYC",
+     "base": 48,
+     "vol": 0.44,
+     "cum": 230400
+    },
+    {
+     "key": "newborndeath",
+     "name": "Newborn Death",
+     "base": 6.4,
+     "vol": 0.6,
+     "cum": 30720,
+     "solo": true
+    },
+    {
+     "key": "infantdeath",
+     "name": "Infant Death",
+     "base": 12.4,
+     "vol": 0.58,
+     "cum": 59520
+    },
+    {
+     "key": "childdeath5",
+     "name": "Child Death - Under 5",
+     "base": 18.2,
+     "vol": 0.55,
+     "cum": 87360
+    },
+    {
+     "key": "stillbirthch",
+     "name": "Still Birth",
+     "base": 9.8,
+     "vol": 0.55,
+     "cum": 47040
+    }
+   ]
+  },
+  "ncd": {
+   "label": "NCD - CBAC",
+   "sub": "Karnataka · screening coverage and referral closure",
+   "groups": [
+    {
+     "label": "Screening activity issues",
+     "items": [
+      {
+       "name": "CBAC surveys pending",
+       "desc": "Registered adults 30+ with no CBAC form filled",
+       "value": "18,420",
+       "delta": "1,240",
+       "up": true,
+       "bad": true,
+       "indicator": "CBAC completed vs registered"
+      },
+      {
+       "name": "Inactive screening teams",
+       "desc": "Sub centres with no screening entry in 15 days",
+       "value": "386",
+       "delta": "31",
+       "up": false,
+       "bad": false,
+       "indicator": "Active teams vs assigned"
+      }
+     ]
+    },
+    {
+     "label": "Coverage issues",
+     "items": [
+      {
+       "name": "Low 30+ registration",
+       "desc": "Blocks below 55% registration against the projected 30+ base",
+       "value": "212",
+       "delta": "18",
+       "up": true,
+       "bad": true,
+       "indicator": "Population 30+ registered vs projected"
+      },
+      {
+       "name": "Low CBAC completion",
+       "desc": "ASHA areas below 60% CBAC against registered",
+       "value": "1,046",
+       "delta": "58",
+       "up": true,
+       "bad": true,
+       "indicator": "CBAC completed vs registered"
+      }
+     ]
+    },
+    {
+     "label": "Clinical risks",
+     "items": [
+      {
+       "name": "Referrals not closed",
+       "desc": "Referred cases with no facility visit in 30 days",
+       "value": "2,684",
+       "delta": "196",
+       "up": true,
+       "bad": true,
+       "indicator": "Referral closure rate"
+      },
+      {
+       "name": "Uncontrolled hypertension",
+       "desc": "Diagnosed cases above target BP at last follow-up",
+       "value": "8,412",
+       "delta": "312",
+       "up": false,
+       "bad": false,
+       "indicator": "BP controlled vs diagnosed"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "30Y+ Beneficiaries Screened",
+    "DHS Population Registered"
+   ],
+   "pvCols": [
+    "30Y+ Screened",
+    "Population Registered"
+   ],
+   "pv": [
+    {
+     "label": "Coverage",
+     "items": [
+      "Beneficiaries Above 30 Years of Age",
+      "Beneficiary with Disability",
+      "Family with Health Insurance",
+      "CBAC Pending",
+      "CBAC Completed (2 times)"
+     ]
+    },
+    {
+     "label": "Part A – Risk Assessment",
+     "items": [
+      "Population at Risk (By Age)",
+      "Tobacco Usage",
+      "Alcohol Consumption",
+      "Waist Measurement",
+      "Low Physical Activity",
+      "Family History of Disease",
+      "High Risk Score"
+     ]
+    },
+    {
+     "label": "Part B – Early Detection",
+     "items": [
+      "Blood Pressure Measured",
+      "Blood Sugar Measured",
+      "Oral Examination",
+      "Breast Examination",
+      "Cervical Screening",
+      "Suspected Cases Identified"
+     ]
+    },
+    {
+     "label": "Part C – Risk Factors for COPD",
+     "items": [
+      "Biomass Fuel Exposure",
+      "Occupational Dust Exposure",
+      "Chronic Cough Reported"
+     ]
+    },
+    {
+     "label": "Part D – PHQ",
+     "items": [
+      "PHQ-2 Completed",
+      "PHQ-9 Completed",
+      "Depression Screened Positive"
+     ]
+    },
+    {
+     "label": "Referrals",
+     "items": [
+      "Referred to Higher Facility"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "pop30",
+     "name": "Population Registered (30+)",
+     "base": 4260,
+     "vol": 0.26,
+     "cum": 21340000
+    },
+    {
+     "key": "cbac",
+     "name": "CBAC Survey Completed",
+     "base": 3180,
+     "vol": 0.3,
+     "cum": 15720000
+    },
+    {
+     "key": "htn",
+     "name": "Hypertension Diagnosed",
+     "base": 642,
+     "vol": 0.36,
+     "cum": 3210000
+    },
+    {
+     "key": "dm",
+     "name": "Diabetes Diagnosed",
+     "base": 418,
+     "vol": 0.38,
+     "cum": 2090000
+    },
+    {
+     "key": "referred",
+     "name": "Referred Population",
+     "base": 486,
+     "vol": 0.42,
+     "cum": 2184000
+    }
+   ]
+  },
+  "larvae": {
+   "label": "Larvae Survey",
+   "sub": "Karnataka · vector-borne disease surveillance",
+   "defaultRange": "12w",
+   "groups": [
+    {
+     "label": "Survey activity issues",
+     "items": [
+      {
+       "name": "Larvae surveys pending",
+       "desc": "Households and other premises not surveyed this cycle",
+       "value": "9,640",
+       "delta": "812",
+       "up": true,
+       "bad": true,
+       "indicator": "Larvae Survey Completed vs due"
+      },
+      {
+       "name": "Surveys unverified",
+       "desc": "Completed surveys with no supervisor verification",
+       "value": "2,180",
+       "delta": "164",
+       "up": true,
+       "bad": true,
+       "indicator": "Survey Verified vs completed"
+      }
+     ]
+    },
+    {
+     "label": "Vector risk issues",
+     "items": [
+      {
+       "name": "High Breteau Index",
+       "desc": "Blocks reporting Breteau Index above 50",
+       "value": "64",
+       "delta": "9",
+       "up": false,
+       "bad": false,
+       "indicator": "Breteau Index"
+      },
+      {
+       "name": "High House Index",
+       "desc": "Blocks reporting House Index above 10%",
+       "value": "118",
+       "delta": "14",
+       "up": false,
+       "bad": false,
+       "indicator": "House Index"
+      }
+     ]
+    },
+    {
+     "label": "Control measure gaps",
+     "items": [
+      {
+       "name": "Positive sites untreated",
+       "desc": "Positive sites with no Temephos application logged",
+       "value": "486",
+       "delta": "38",
+       "up": true,
+       "bad": true,
+       "indicator": "Temephos Application vs Positive Sites"
+      },
+      {
+       "name": "Containers not emptied",
+       "desc": "Positive containers found but not emptied or filtered",
+       "value": "742",
+       "delta": "52",
+       "up": true,
+       "bad": true,
+       "indicator": "Containers Emptied vs Positive Sites"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Households Surveyed",
+    "Total Registered Households"
+   ],
+   "pvCols": [
+    "Households Surveyed",
+    "Registered Households"
+   ],
+   "pv": [
+    {
+     "label": "Coverage",
+     "items": [
+      "Household Coverage (%)"
+     ]
+    },
+    {
+     "label": "Vector Risk Indices",
+     "items": [
+      "House Index (HI)",
+      "Container Index (CI)",
+      "Breteau Index (BI)",
+      "Other Premises – House Index",
+      "Other Premises – Container Index",
+      "Other Premises – Breteau Index"
+     ]
+    },
+    {
+     "label": "Control Measures",
+     "items": [
+      "Containers Emptied / Filtered",
+      "Temephos Application",
+      "Other Larvicide Use",
+      "Larvivorous Fish Released"
+     ]
+    },
+    {
+     "label": "Pending & Attempted",
+     "items": [
+      "Attempted but Pending"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "completed",
+     "name": "Larvae Survey Completed",
+     "base": 620,
+     "vol": 0.24,
+     "cum": 3080000
+    },
+    {
+     "key": "verified",
+     "name": "Survey Verified",
+     "base": 540,
+     "vol": 0.22,
+     "cum": 2680000
+    },
+    {
+     "key": "positive",
+     "name": "Positive Sites",
+     "base": 96,
+     "vol": 0.34,
+     "cum": 462000,
+     "solo": true
+    },
+    {
+     "key": "breteau",
+     "name": "Breteau Index",
+     "base": 18,
+     "vol": 0.3,
+     "cum": 84000
+    },
+    {
+     "key": "house",
+     "name": "House Index",
+     "base": 12,
+     "vol": 0.28,
+     "cum": 58000
+    },
+    {
+     "key": "container",
+     "name": "Container Index",
+     "base": 15,
+     "vol": 0.29,
+     "cum": 71000
+    },
+    {
+     "key": "emptied",
+     "name": "Containers Emptied",
+     "base": 410,
+     "vol": 0.26,
+     "cum": 1980000
+    },
+    {
+     "key": "temephos",
+     "name": "Temephos Application",
+     "base": 260,
+     "vol": 0.27,
+     "cum": 1240000
+    },
+    {
+     "key": "fish",
+     "name": "Larvivorous Fish Released",
+     "base": 84,
+     "vol": 0.32,
+     "cum": 402000
+    }
+   ]
+  },
+  "sicklecell": {
+   "label": "Sickle Cell",
+   "sub": "Karnataka · sickle cell screening and case verification",
+   "groups": [
+    {
+     "label": "Screening activity issues",
+     "items": [
+      {
+       "name": "Screening pending",
+       "desc": "Registered beneficiaries with no sickle cell screening on record",
+       "value": "6,240",
+       "delta": "512",
+       "up": true,
+       "bad": true,
+       "indicator": "Screening Completed vs registered"
+      },
+      {
+       "name": "Samples not collected",
+       "desc": "Screened beneficiaries with no sample collected",
+       "value": "1,486",
+       "delta": "108",
+       "up": true,
+       "bad": true,
+       "indicator": "Sample collected vs Screening Completed"
+      }
+     ]
+    },
+    {
+     "label": "Case verification issues",
+     "items": [
+      {
+       "name": "Unverified positive cases",
+       "desc": "Sickle cell disease and carrier cases pending verification",
+       "value": "612",
+       "delta": "46",
+       "up": true,
+       "bad": true,
+       "indicator": "Verified Cases vs disease + carrier"
+      },
+      {
+       "name": "Stale pending verifications",
+       "desc": "Cases pending verification for over 15 days",
+       "value": "218",
+       "delta": "22",
+       "up": true,
+       "bad": true,
+       "indicator": "Verified within 15 days"
+      }
+     ]
+    },
+    {
+     "label": "Clinical risks",
+     "items": [
+      {
+       "name": "Sickle cell disease untreated",
+       "desc": "Confirmed disease cases with no follow-up recorded",
+       "value": "94",
+       "delta": "11",
+       "up": false,
+       "bad": false,
+       "indicator": "Follow-up recorded vs disease cases"
+      },
+      {
+       "name": "Carrier counselling pending",
+       "desc": "Confirmed carriers with no counselling session logged",
+       "value": "348",
+       "delta": "29",
+       "up": true,
+       "bad": true,
+       "indicator": "Counselling done vs carrier cases"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Beneficiaries Screened",
+    "Target Population"
+   ],
+   "pvCols": [
+    "Beneficiaries Screened",
+    "Target Population"
+   ],
+   "pv": [
+    {
+     "label": "Screening Coverage",
+     "items": [
+      "Screening Completed",
+      "Sample collected"
+     ]
+    },
+    {
+     "label": "Case Classification",
+     "items": [
+      "Sickle Cell disease",
+      "Sickle cell Carrier",
+      "Sickle cell Negative"
+     ]
+    },
+    {
+     "label": "Verification",
+     "items": [
+      "Verified Cases"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "screened",
+     "name": "Screening Completed",
+     "base": 780,
+     "vol": 0.22,
+     "cum": 3860000
+    },
+    {
+     "key": "disease",
+     "name": "Sickle Cell disease",
+     "base": 42,
+     "vol": 0.36,
+     "cum": 202000,
+     "solo": true
+    },
+    {
+     "key": "carrier",
+     "name": "Sickle cell Carrier",
+     "base": 138,
+     "vol": 0.3,
+     "cum": 662000
+    },
+    {
+     "key": "negative",
+     "name": "Sickle cell Negative",
+     "base": 600,
+     "vol": 0.23,
+     "cum": 2960000
+    },
+    {
+     "key": "verified",
+     "name": "Verified Cases",
+     "base": 96,
+     "vol": 0.28,
+     "cum": 462000
+    },
+    {
+     "key": "sample",
+     "name": "Sample collected",
+     "base": 812,
+     "vol": 0.22,
+     "cum": 4020000
+    }
+   ]
+  },
+  "imm": {
+   "label": "Immunization",
+   "sub": "Karnataka · session coverage and cold chain",
+   "groups": [
+    {
+     "label": "Session activity issues",
+     "items": [
+      {
+       "name": "Sessions not held",
+       "desc": "Planned VHND sessions cancelled or not reported",
+       "value": "486",
+       "delta": "42",
+       "up": true,
+       "bad": true,
+       "indicator": "Sessions held vs planned"
+      },
+      {
+       "name": "ANM absent at session",
+       "desc": "Sessions conducted without the assigned ANM",
+       "value": "128",
+       "delta": "16",
+       "up": false,
+       "bad": false,
+       "indicator": "ANM attendance vs sessions"
+      }
+     ]
+    },
+    {
+     "label": "Coverage issues",
+     "items": [
+      {
+       "name": "Low full immunization",
+       "desc": "Blocks below 90% full immunization against target",
+       "value": "184",
+       "delta": "12",
+       "up": true,
+       "bad": true,
+       "indicator": "Fully immunized vs target"
+      },
+      {
+       "name": "DPT1 to DPT3 dropout",
+       "desc": "Children who started but did not complete the DPT series",
+       "value": "2,412",
+       "delta": "184",
+       "up": true,
+       "bad": true,
+       "indicator": "DPT3 vs DPT1"
+      },
+      {
+       "name": "Zero-dose children",
+       "desc": "Registered children with no vaccine recorded",
+       "value": "648",
+       "delta": "38",
+       "up": false,
+       "bad": false,
+       "indicator": "Zero dose vs registered"
+      }
+     ]
+    },
+    {
+     "label": "Cold chain risks",
+     "items": [
+      {
+       "name": "Cold chain breaches",
+       "desc": "Storage points reporting a temperature excursion",
+       "value": "42",
+       "delta": "7",
+       "up": true,
+       "bad": true,
+       "indicator": "Breach events per storage point"
+      },
+      {
+       "name": "Vaccine stock-outs",
+       "desc": "Facilities out of stock for one or more antigens",
+       "value": "96",
+       "delta": "11",
+       "up": false,
+       "bad": false,
+       "indicator": "Stock-out days per facility"
+      }
+     ]
+    }
+   ],
+   "pvStats": [
+    "Children Immunized",
+    "Children Due"
+   ],
+   "pvCols": [
+    "Children Immunized",
+    "Children Due"
+   ],
+   "pv": [
+    {
+     "label": "Session Coverage",
+     "items": [
+      "Sessions Planned",
+      "Sessions Held",
+      "Sessions with Full Attendance"
+     ]
+    },
+    {
+     "label": "Antigen-wise Coverage",
+     "items": [
+      "BCG",
+      "OPV Zero Dose",
+      "Penta-1",
+      "Penta-3",
+      "MR-1",
+      "MR-2",
+      "DPT Booster"
+     ]
+    },
+    {
+     "label": "Dropout & Left-out",
+     "items": [
+      "Penta-1 to Penta-3 Dropout",
+      "BCG to MR-1 Dropout",
+      "Zero-Dose Children"
+     ]
+    },
+    {
+     "label": "Cold Chain & Logistics",
+     "items": [
+      "Cold Chain Points Functional",
+      "Temperature Excursions",
+      "Vaccine Stock-out Days",
+      "Wastage Rate"
+     ]
+    },
+    {
+     "label": "AEFI",
+     "items": [
+      "Minor AEFI Reported",
+      "Serious AEFI Reported"
+     ]
+    }
+   ],
+   "meta": [
+    {
+     "key": "sessions",
+     "name": "Sessions Held",
+     "base": 940,
+     "vol": 0.28,
+     "cum": 4620000
+    },
+    {
+     "key": "bcg",
+     "name": "BCG Doses",
+     "base": 1520,
+     "vol": 0.3,
+     "cum": 7280000
+    },
+    {
+     "key": "penta3",
+     "name": "Penta-3 Doses",
+     "base": 1410,
+     "vol": 0.32,
+     "cum": 6740000
+    },
+    {
+     "key": "mr1",
+     "name": "MR-1 Doses",
+     "base": 1360,
+     "vol": 0.32,
+     "cum": 6480000
+    },
+    {
+     "key": "fullimm",
+     "name": "Fully Immunized (0–1 yr)",
+     "base": 1340,
+     "vol": 0.34,
+     "cum": 6410000
+    },
+    {
+     "key": "zerodose",
+     "name": "Zero-Dose Children",
+     "base": 38,
+     "vol": 0.55,
+     "cum": 168400,
+     "solo": true
+    }
+   ]
+  }
+ },
+ "RESP": [
+  "Select responsible",
+  "Taluk CHO — Hunsur",
+  "Medical Officer — PHC Bidadi",
+  "District Programme Officer — Mysuru"
+ ],
+ "ACTION_TYPES": [
+  "Select action",
+  "Data quality improvement",
+  "Administrative action",
+  "Infrastructure improvement",
+  "Field verification visit",
+  "Other"
+ ],
+ "GEO_DEF": [
+  {
+   "id": "v1",
+   "name": "Bengaluru Division",
+   "districts": [
+    {
+     "id": "d1",
+     "name": "Bengaluru Urban",
+     "blocks": [
+      "Bengaluru North",
+      "Bengaluru South",
+      "Anekal"
+     ]
+    },
+    {
+     "id": "d2",
+     "name": "Ramanagara",
+     "blocks": [
+      "Ramanagara",
+      "Channapatna",
+      "Magadi"
+     ]
+    },
+    {
+     "id": "d3",
+     "name": "Tumakuru",
+     "blocks": [
+      "Tumakuru",
+      "Tiptur",
+      "Sira"
+     ]
+    },
+    {
+     "id": "d4",
+     "name": "Kolar",
+     "blocks": [
+      "Kolar",
+      "Bangarpet",
+      "Malur"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "name": "Mysuru Division",
+   "districts": [
+    {
+     "id": "d5",
+     "name": "Mysuru",
+     "blocks": [
+      "Mysuru",
+      "Hunsur",
+      "Nanjangud"
+     ]
+    },
+    {
+     "id": "d6",
+     "name": "Mandya",
+     "blocks": [
+      "Mandya",
+      "Maddur",
+      "Malavalli"
+     ]
+    },
+    {
+     "id": "d7",
+     "name": "Hassan",
+     "blocks": [
+      "Hassan",
+      "Arsikere",
+      "Sakleshpur"
+     ]
+    },
+    {
+     "id": "d8",
+     "name": "Udupi",
+     "blocks": [
+      "Udupi",
+      "Kundapura",
+      "Karkala"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "name": "Belagavi Division",
+   "districts": [
+    {
+     "id": "d9",
+     "name": "Belagavi",
+     "blocks": [
+      "Athani",
+      "Chikkodi",
+      "Bailhongal"
+     ]
+    },
+    {
+     "id": "d10",
+     "name": "Dharwad",
+     "blocks": [
+      "Hubballi",
+      "Kalghatgi",
+      "Navalgund"
+     ]
+    },
+    {
+     "id": "d11",
+     "name": "Vijayapura",
+     "blocks": [
+      "Vijayapura",
+      "Indi",
+      "Sindagi"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "name": "Kalaburagi Division",
+   "districts": [
+    {
+     "id": "d12",
+     "name": "Kalaburagi",
+     "blocks": [
+      "Aland",
+      "Afzalpur",
+      "Chittapur"
+     ]
+    },
+    {
+     "id": "d13",
+     "name": "Yadgir",
+     "blocks": [
+      "Yadgir",
+      "Shahapur",
+      "Surpur"
+     ]
+    },
+    {
+     "id": "d14",
+     "name": "Raichur",
+     "blocks": [
+      "Raichur",
+      "Manvi",
+      "Sindhanur"
+     ]
+    },
+    {
+     "id": "d15",
+     "name": "Bidar",
+     "blocks": [
+      "Bidar",
+      "Basavakalyan",
+      "Humnabad"
+     ]
+    }
+   ]
+  }
+ ],
+ "TODAY_D": "2026-08-02T18:30:00.000Z",
+ "PALETTE": [
+  "#3768B5",
+  "#9333EA",
+  "#C95F2A"
+ ],
+ "RANGES": [
+  {
+   "key": "30d",
+   "label": "30 days",
+   "period": "Last 30 days",
+   "n": 30,
+   "days": 30
+  },
+  {
+   "key": "12w",
+   "label": "12 weeks",
+   "period": "Last 12 weeks",
+   "n": 12,
+   "days": 84
+  },
+  {
+   "key": "12m",
+   "label": "12 months",
+   "period": "Last 12 months",
+   "n": 12,
+   "days": 365
+  },
+  {
+   "key": "custom",
+   "label": "Custom",
+   "period": "Selected range",
+   "n": 30,
+   "days": 30
+  }
+ ],
+ "FORMATS": [
+  {
+   "key": "png",
+   "label": "Chart image (PNG)",
+   "hint": "What you see, at 2× resolution"
+  },
+  {
+   "key": "csv",
+   "label": "Underlying data (CSV)",
+   "hint": "One row per date, one column per indicator"
+  },
+  {
+   "key": "pdf",
+   "label": "Report (PDF)",
+   "hint": "Chart, totals and applied filters on one page"
+  }
+ ],
+ "DEFAULT_GEO": {
+  "division": "All divisions",
+  "district": "All districts",
+  "block": "All taluks",
+  "sector": "All sectors"
+ },
+ "GEO_TREND": {
+  "divisions": [
+   "Bengaluru",
+   "Mysuru",
+   "Belagavi",
+   "Kalaburagi"
+  ],
+  "districts": {
+   "Bengaluru": [
+    "Bengaluru Urban",
+    "Bengaluru Rural",
+    "Tumakuru",
+    "Kolar",
+    "Ramanagara"
+   ],
+   "Mysuru": [
+    "Mysuru",
+    "Mandya",
+    "Hassan",
+    "Udupi",
+    "Dakshina Kannada",
+    "Chamarajanagar",
+    "Kodagu"
+   ],
+   "Belagavi": [
+    "Belagavi",
+    "Dharwad",
+    "Haveri",
+    "Vijayapura",
+    "Bagalkote"
+   ],
+   "Kalaburagi": [
+    "Kalaburagi",
+    "Ballari",
+    "Bidar",
+    "Raichur",
+    "Koppal",
+    "Yadgir"
+   ]
+  },
+  "blocks": {
+   "Udupi": [
+    "Udupi",
+    "Kundapura",
+    "Karkala",
+    "Brahmavara",
+    "Byndoor"
+   ],
+   "Mysuru": [
+    "Mysuru North",
+    "Mysuru South",
+    "Hunsur",
+    "Nanjangud",
+    "T Narasipura"
+   ],
+   "Dakshina Kannada": [
+    "Mangaluru",
+    "Bantwal",
+    "Puttur",
+    "Sullia"
+   ],
+   "Kalaburagi": [
+    "Aland",
+    "Afzalpur",
+    "Chittapur"
+   ]
+  },
+  "sectors": {
+   "Udupi": [
+    "Avarsee",
+    "Hiriadka",
+    "Manipal",
+    "Shirva",
+    "Kaup"
+   ],
+   "Kundapura": [
+    "Kundapura",
+    "Vandse",
+    "Trasi",
+    "Gangolli"
+   ],
+   "Hunsur": [
+    "Hunsur",
+    "Bilikere",
+    "Hanagodu"
+   ]
+  }
+ },
+ "RJ_DIVISIONS": [
+  [
+   "Jaipur",
+   [
+    "Jaipur",
+    "Alwar",
+    "Dausa",
+    "Sikar",
+    "Jhunjhunu"
+   ]
+  ],
+  [
+   "Ajmer",
+   [
+    "Ajmer",
+    "Bhilwara",
+    "Nagaur",
+    "Tonk"
+   ]
+  ],
+  [
+   "Bikaner",
+   [
+    "Bikaner",
+    "Churu",
+    "Ganganagar",
+    "Hanumangarh"
+   ]
+  ],
+  [
+   "Jodhpur",
+   [
+    "Jodhpur",
+    "Barmer",
+    "Jaisalmer",
+    "Jalore",
+    "Pali",
+    "Sirohi"
+   ]
+  ],
+  [
+   "Udaipur",
+   [
+    "Udaipur",
+    "Banswara",
+    "Chittorgarh",
+    "Dungarpur",
+    "Pratapgarh",
+    "Rajsamand"
+   ]
+  ],
+  [
+   "Kota",
+   [
+    "Kota",
+    "Baran",
+    "Bundi",
+    "Jhalawar"
+   ]
+  ],
+  [
+   "Bharatpur",
+   [
+    "Bharatpur",
+    "Dholpur",
+    "Karauli",
+    "Sawai Madhopur"
+   ]
+  ]
+ ],
+ "MH_DIVISIONS": [
+  [
+   "Konkan",
+   [
+    "Mumbai",
+    "Thane",
+    "Palghar",
+    "Raigad",
+    "Ratnagiri",
+    "Sindhudurg"
+   ]
+  ],
+  [
+   "Pune",
+   [
+    "Pune",
+    "Satara",
+    "Sangli",
+    "Solapur",
+    "Kolhapur"
+   ]
+  ],
+  [
+   "Nashik",
+   [
+    "Nashik",
+    "Dhule",
+    "Nandurbar",
+    "Jalgaon",
+    "Ahmednagar"
+   ]
+  ],
+  [
+   "Aurangabad",
+   [
+    "Aurangabad",
+    "Jalna",
+    "Parbhani",
+    "Hingoli",
+    "Beed",
+    "Nanded",
+    "Latur",
+    "Osmanabad"
+   ]
+  ],
+  [
+   "Amravati",
+   [
+    "Amravati",
+    "Akola",
+    "Washim",
+    "Buldhana",
+    "Yavatmal"
+   ]
+  ],
+  [
+   "Nagpur",
+   [
+    "Nagpur",
+    "Wardha",
+    "Chandrapur",
+    "Bhandara",
+    "Gondia",
+    "Gadchiroli"
+   ]
+  ]
+ ],
+ "GEO_DEF_RJ": [
+  {
+   "id": "rjv1",
+   "name": "Jaipur Division",
+   "districts": [
+    {
+     "id": "rjd1",
+     "name": "Jaipur",
+     "blocks": [
+      "Jaipur Tehsil 1",
+      "Jaipur Tehsil 2",
+      "Jaipur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd2",
+     "name": "Alwar",
+     "blocks": [
+      "Alwar Tehsil 1",
+      "Alwar Tehsil 2",
+      "Alwar Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd3",
+     "name": "Dausa",
+     "blocks": [
+      "Dausa Tehsil 1",
+      "Dausa Tehsil 2",
+      "Dausa Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd4",
+     "name": "Sikar",
+     "blocks": [
+      "Sikar Tehsil 1",
+      "Sikar Tehsil 2",
+      "Sikar Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd5",
+     "name": "Jhunjhunu",
+     "blocks": [
+      "Jhunjhunu Tehsil 1",
+      "Jhunjhunu Tehsil 2",
+      "Jhunjhunu Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv2",
+   "name": "Ajmer Division",
+   "districts": [
+    {
+     "id": "rjd6",
+     "name": "Ajmer",
+     "blocks": [
+      "Ajmer Tehsil 1",
+      "Ajmer Tehsil 2",
+      "Ajmer Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd7",
+     "name": "Bhilwara",
+     "blocks": [
+      "Bhilwara Tehsil 1",
+      "Bhilwara Tehsil 2",
+      "Bhilwara Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd8",
+     "name": "Nagaur",
+     "blocks": [
+      "Nagaur Tehsil 1",
+      "Nagaur Tehsil 2",
+      "Nagaur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd9",
+     "name": "Tonk",
+     "blocks": [
+      "Tonk Tehsil 1",
+      "Tonk Tehsil 2",
+      "Tonk Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv3",
+   "name": "Bikaner Division",
+   "districts": [
+    {
+     "id": "rjd10",
+     "name": "Bikaner",
+     "blocks": [
+      "Bikaner Tehsil 1",
+      "Bikaner Tehsil 2",
+      "Bikaner Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd11",
+     "name": "Churu",
+     "blocks": [
+      "Churu Tehsil 1",
+      "Churu Tehsil 2",
+      "Churu Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd12",
+     "name": "Ganganagar",
+     "blocks": [
+      "Ganganagar Tehsil 1",
+      "Ganganagar Tehsil 2",
+      "Ganganagar Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd13",
+     "name": "Hanumangarh",
+     "blocks": [
+      "Hanumangarh Tehsil 1",
+      "Hanumangarh Tehsil 2",
+      "Hanumangarh Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv4",
+   "name": "Jodhpur Division",
+   "districts": [
+    {
+     "id": "rjd14",
+     "name": "Jodhpur",
+     "blocks": [
+      "Jodhpur Tehsil 1",
+      "Jodhpur Tehsil 2",
+      "Jodhpur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd15",
+     "name": "Barmer",
+     "blocks": [
+      "Barmer Tehsil 1",
+      "Barmer Tehsil 2",
+      "Barmer Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd16",
+     "name": "Jaisalmer",
+     "blocks": [
+      "Jaisalmer Tehsil 1",
+      "Jaisalmer Tehsil 2",
+      "Jaisalmer Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd17",
+     "name": "Jalore",
+     "blocks": [
+      "Jalore Tehsil 1",
+      "Jalore Tehsil 2",
+      "Jalore Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd18",
+     "name": "Pali",
+     "blocks": [
+      "Pali Tehsil 1",
+      "Pali Tehsil 2",
+      "Pali Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd19",
+     "name": "Sirohi",
+     "blocks": [
+      "Sirohi Tehsil 1",
+      "Sirohi Tehsil 2",
+      "Sirohi Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv5",
+   "name": "Udaipur Division",
+   "districts": [
+    {
+     "id": "rjd20",
+     "name": "Udaipur",
+     "blocks": [
+      "Udaipur Tehsil 1",
+      "Udaipur Tehsil 2",
+      "Udaipur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd21",
+     "name": "Banswara",
+     "blocks": [
+      "Banswara Tehsil 1",
+      "Banswara Tehsil 2",
+      "Banswara Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd22",
+     "name": "Chittorgarh",
+     "blocks": [
+      "Chittorgarh Tehsil 1",
+      "Chittorgarh Tehsil 2",
+      "Chittorgarh Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd23",
+     "name": "Dungarpur",
+     "blocks": [
+      "Dungarpur Tehsil 1",
+      "Dungarpur Tehsil 2",
+      "Dungarpur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd24",
+     "name": "Pratapgarh",
+     "blocks": [
+      "Pratapgarh Tehsil 1",
+      "Pratapgarh Tehsil 2",
+      "Pratapgarh Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd25",
+     "name": "Rajsamand",
+     "blocks": [
+      "Rajsamand Tehsil 1",
+      "Rajsamand Tehsil 2",
+      "Rajsamand Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv6",
+   "name": "Kota Division",
+   "districts": [
+    {
+     "id": "rjd26",
+     "name": "Kota",
+     "blocks": [
+      "Kota Tehsil 1",
+      "Kota Tehsil 2",
+      "Kota Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd27",
+     "name": "Baran",
+     "blocks": [
+      "Baran Tehsil 1",
+      "Baran Tehsil 2",
+      "Baran Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd28",
+     "name": "Bundi",
+     "blocks": [
+      "Bundi Tehsil 1",
+      "Bundi Tehsil 2",
+      "Bundi Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd29",
+     "name": "Jhalawar",
+     "blocks": [
+      "Jhalawar Tehsil 1",
+      "Jhalawar Tehsil 2",
+      "Jhalawar Tehsil 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rjv7",
+   "name": "Bharatpur Division",
+   "districts": [
+    {
+     "id": "rjd30",
+     "name": "Bharatpur",
+     "blocks": [
+      "Bharatpur Tehsil 1",
+      "Bharatpur Tehsil 2",
+      "Bharatpur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd31",
+     "name": "Dholpur",
+     "blocks": [
+      "Dholpur Tehsil 1",
+      "Dholpur Tehsil 2",
+      "Dholpur Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd32",
+     "name": "Karauli",
+     "blocks": [
+      "Karauli Tehsil 1",
+      "Karauli Tehsil 2",
+      "Karauli Tehsil 3"
+     ]
+    },
+    {
+     "id": "rjd33",
+     "name": "Sawai Madhopur",
+     "blocks": [
+      "Sawai Madhopur Tehsil 1",
+      "Sawai Madhopur Tehsil 2",
+      "Sawai Madhopur Tehsil 3"
+     ]
+    }
+   ]
+  }
+ ],
+ "GEO_DEF_MH": [
+  {
+   "id": "mhv1",
+   "name": "Konkan Division",
+   "districts": [
+    {
+     "id": "mhd1",
+     "name": "Mumbai",
+     "blocks": [
+      "Mumbai Taluka 1",
+      "Mumbai Taluka 2",
+      "Mumbai Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd2",
+     "name": "Thane",
+     "blocks": [
+      "Thane Taluka 1",
+      "Thane Taluka 2",
+      "Thane Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd3",
+     "name": "Palghar",
+     "blocks": [
+      "Palghar Taluka 1",
+      "Palghar Taluka 2",
+      "Palghar Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd4",
+     "name": "Raigad",
+     "blocks": [
+      "Raigad Taluka 1",
+      "Raigad Taluka 2",
+      "Raigad Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd5",
+     "name": "Ratnagiri",
+     "blocks": [
+      "Ratnagiri Taluka 1",
+      "Ratnagiri Taluka 2",
+      "Ratnagiri Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd6",
+     "name": "Sindhudurg",
+     "blocks": [
+      "Sindhudurg Taluka 1",
+      "Sindhudurg Taluka 2",
+      "Sindhudurg Taluka 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mhv2",
+   "name": "Pune Division",
+   "districts": [
+    {
+     "id": "mhd7",
+     "name": "Pune",
+     "blocks": [
+      "Pune Taluka 1",
+      "Pune Taluka 2",
+      "Pune Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd8",
+     "name": "Satara",
+     "blocks": [
+      "Satara Taluka 1",
+      "Satara Taluka 2",
+      "Satara Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd9",
+     "name": "Sangli",
+     "blocks": [
+      "Sangli Taluka 1",
+      "Sangli Taluka 2",
+      "Sangli Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd10",
+     "name": "Solapur",
+     "blocks": [
+      "Solapur Taluka 1",
+      "Solapur Taluka 2",
+      "Solapur Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd11",
+     "name": "Kolhapur",
+     "blocks": [
+      "Kolhapur Taluka 1",
+      "Kolhapur Taluka 2",
+      "Kolhapur Taluka 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mhv3",
+   "name": "Nashik Division",
+   "districts": [
+    {
+     "id": "mhd12",
+     "name": "Nashik",
+     "blocks": [
+      "Nashik Taluka 1",
+      "Nashik Taluka 2",
+      "Nashik Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd13",
+     "name": "Dhule",
+     "blocks": [
+      "Dhule Taluka 1",
+      "Dhule Taluka 2",
+      "Dhule Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd14",
+     "name": "Nandurbar",
+     "blocks": [
+      "Nandurbar Taluka 1",
+      "Nandurbar Taluka 2",
+      "Nandurbar Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd15",
+     "name": "Jalgaon",
+     "blocks": [
+      "Jalgaon Taluka 1",
+      "Jalgaon Taluka 2",
+      "Jalgaon Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd16",
+     "name": "Ahmednagar",
+     "blocks": [
+      "Ahmednagar Taluka 1",
+      "Ahmednagar Taluka 2",
+      "Ahmednagar Taluka 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mhv4",
+   "name": "Aurangabad Division",
+   "districts": [
+    {
+     "id": "mhd17",
+     "name": "Aurangabad",
+     "blocks": [
+      "Aurangabad Taluka 1",
+      "Aurangabad Taluka 2",
+      "Aurangabad Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd18",
+     "name": "Jalna",
+     "blocks": [
+      "Jalna Taluka 1",
+      "Jalna Taluka 2",
+      "Jalna Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd19",
+     "name": "Parbhani",
+     "blocks": [
+      "Parbhani Taluka 1",
+      "Parbhani Taluka 2",
+      "Parbhani Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd20",
+     "name": "Hingoli",
+     "blocks": [
+      "Hingoli Taluka 1",
+      "Hingoli Taluka 2",
+      "Hingoli Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd21",
+     "name": "Beed",
+     "blocks": [
+      "Beed Taluka 1",
+      "Beed Taluka 2",
+      "Beed Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd22",
+     "name": "Nanded",
+     "blocks": [
+      "Nanded Taluka 1",
+      "Nanded Taluka 2",
+      "Nanded Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd23",
+     "name": "Latur",
+     "blocks": [
+      "Latur Taluka 1",
+      "Latur Taluka 2",
+      "Latur Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd24",
+     "name": "Osmanabad",
+     "blocks": [
+      "Osmanabad Taluka 1",
+      "Osmanabad Taluka 2",
+      "Osmanabad Taluka 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mhv5",
+   "name": "Amravati Division",
+   "districts": [
+    {
+     "id": "mhd25",
+     "name": "Amravati",
+     "blocks": [
+      "Amravati Taluka 1",
+      "Amravati Taluka 2",
+      "Amravati Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd26",
+     "name": "Akola",
+     "blocks": [
+      "Akola Taluka 1",
+      "Akola Taluka 2",
+      "Akola Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd27",
+     "name": "Washim",
+     "blocks": [
+      "Washim Taluka 1",
+      "Washim Taluka 2",
+      "Washim Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd28",
+     "name": "Buldhana",
+     "blocks": [
+      "Buldhana Taluka 1",
+      "Buldhana Taluka 2",
+      "Buldhana Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd29",
+     "name": "Yavatmal",
+     "blocks": [
+      "Yavatmal Taluka 1",
+      "Yavatmal Taluka 2",
+      "Yavatmal Taluka 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mhv6",
+   "name": "Nagpur Division",
+   "districts": [
+    {
+     "id": "mhd30",
+     "name": "Nagpur",
+     "blocks": [
+      "Nagpur Taluka 1",
+      "Nagpur Taluka 2",
+      "Nagpur Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd31",
+     "name": "Wardha",
+     "blocks": [
+      "Wardha Taluka 1",
+      "Wardha Taluka 2",
+      "Wardha Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd32",
+     "name": "Chandrapur",
+     "blocks": [
+      "Chandrapur Taluka 1",
+      "Chandrapur Taluka 2",
+      "Chandrapur Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd33",
+     "name": "Bhandara",
+     "blocks": [
+      "Bhandara Taluka 1",
+      "Bhandara Taluka 2",
+      "Bhandara Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd34",
+     "name": "Gondia",
+     "blocks": [
+      "Gondia Taluka 1",
+      "Gondia Taluka 2",
+      "Gondia Taluka 3"
+     ]
+    },
+    {
+     "id": "mhd35",
+     "name": "Gadchiroli",
+     "blocks": [
+      "Gadchiroli Taluka 1",
+      "Gadchiroli Taluka 2",
+      "Gadchiroli Taluka 3"
+     ]
+    }
+   ]
+  }
+ ],
+ "GEO_TREND_RJ": {
+  "divisions": [
+   "Jaipur",
+   "Ajmer",
+   "Bikaner",
+   "Jodhpur",
+   "Udaipur",
+   "Kota",
+   "Bharatpur"
+  ],
+  "districts": {
+   "Jaipur": [
+    "Jaipur",
+    "Alwar",
+    "Dausa",
+    "Sikar",
+    "Jhunjhunu"
+   ],
+   "Ajmer": [
+    "Ajmer",
+    "Bhilwara",
+    "Nagaur",
+    "Tonk"
+   ],
+   "Bikaner": [
+    "Bikaner",
+    "Churu",
+    "Ganganagar",
+    "Hanumangarh"
+   ],
+   "Jodhpur": [
+    "Jodhpur",
+    "Barmer",
+    "Jaisalmer",
+    "Jalore",
+    "Pali",
+    "Sirohi"
+   ],
+   "Udaipur": [
+    "Udaipur",
+    "Banswara",
+    "Chittorgarh",
+    "Dungarpur",
+    "Pratapgarh",
+    "Rajsamand"
+   ],
+   "Kota": [
+    "Kota",
+    "Baran",
+    "Bundi",
+    "Jhalawar"
+   ],
+   "Bharatpur": [
+    "Bharatpur",
+    "Dholpur",
+    "Karauli",
+    "Sawai Madhopur"
+   ]
+  },
+  "blocks": {},
+  "sectors": {}
+ },
+ "GEO_TREND_MH": {
+  "divisions": [
+   "Konkan",
+   "Pune",
+   "Nashik",
+   "Aurangabad",
+   "Amravati",
+   "Nagpur"
+  ],
+  "districts": {
+   "Konkan": [
+    "Mumbai",
+    "Thane",
+    "Palghar",
+    "Raigad",
+    "Ratnagiri",
+    "Sindhudurg"
+   ],
+   "Pune": [
+    "Pune",
+    "Satara",
+    "Sangli",
+    "Solapur",
+    "Kolhapur"
+   ],
+   "Nashik": [
+    "Nashik",
+    "Dhule",
+    "Nandurbar",
+    "Jalgaon",
+    "Ahmednagar"
+   ],
+   "Aurangabad": [
+    "Aurangabad",
+    "Jalna",
+    "Parbhani",
+    "Hingoli",
+    "Beed",
+    "Nanded",
+    "Latur",
+    "Osmanabad"
+   ],
+   "Amravati": [
+    "Amravati",
+    "Akola",
+    "Washim",
+    "Buldhana",
+    "Yavatmal"
+   ],
+   "Nagpur": [
+    "Nagpur",
+    "Wardha",
+    "Chandrapur",
+    "Bhandara",
+    "Gondia",
+    "Gadchiroli"
+   ]
+  },
+  "blocks": {},
+  "sectors": {}
+ },
+ "STATES": {
+  "karnataka": {
+   "key": "karnataka",
+   "name": "Karnataka",
+   "short": "KA",
+   "mapMod": "./data/karnataka-districts.js",
+   "geoDef": [
+    {
+     "id": "v1",
+     "name": "Bengaluru Division",
+     "districts": [
+      {
+       "id": "d1",
+       "name": "Bengaluru Urban",
+       "blocks": [
+        "Bengaluru North",
+        "Bengaluru South",
+        "Anekal"
+       ]
+      },
+      {
+       "id": "d2",
+       "name": "Ramanagara",
+       "blocks": [
+        "Ramanagara",
+        "Channapatna",
+        "Magadi"
+       ]
+      },
+      {
+       "id": "d3",
+       "name": "Tumakuru",
+       "blocks": [
+        "Tumakuru",
+        "Tiptur",
+        "Sira"
+       ]
+      },
+      {
+       "id": "d4",
+       "name": "Kolar",
+       "blocks": [
+        "Kolar",
+        "Bangarpet",
+        "Malur"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "name": "Mysuru Division",
+     "districts": [
+      {
+       "id": "d5",
+       "name": "Mysuru",
+       "blocks": [
+        "Mysuru",
+        "Hunsur",
+        "Nanjangud"
+       ]
+      },
+      {
+       "id": "d6",
+       "name": "Mandya",
+       "blocks": [
+        "Mandya",
+        "Maddur",
+        "Malavalli"
+       ]
+      },
+      {
+       "id": "d7",
+       "name": "Hassan",
+       "blocks": [
+        "Hassan",
+        "Arsikere",
+        "Sakleshpur"
+       ]
+      },
+      {
+       "id": "d8",
+       "name": "Udupi",
+       "blocks": [
+        "Udupi",
+        "Kundapura",
+        "Karkala"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "name": "Belagavi Division",
+     "districts": [
+      {
+       "id": "d9",
+       "name": "Belagavi",
+       "blocks": [
+        "Athani",
+        "Chikkodi",
+        "Bailhongal"
+       ]
+      },
+      {
+       "id": "d10",
+       "name": "Dharwad",
+       "blocks": [
+        "Hubballi",
+        "Kalghatgi",
+        "Navalgund"
+       ]
+      },
+      {
+       "id": "d11",
+       "name": "Vijayapura",
+       "blocks": [
+        "Vijayapura",
+        "Indi",
+        "Sindagi"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "name": "Kalaburagi Division",
+     "districts": [
+      {
+       "id": "d12",
+       "name": "Kalaburagi",
+       "blocks": [
+        "Aland",
+        "Afzalpur",
+        "Chittapur"
+       ]
+      },
+      {
+       "id": "d13",
+       "name": "Yadgir",
+       "blocks": [
+        "Yadgir",
+        "Shahapur",
+        "Surpur"
+       ]
+      },
+      {
+       "id": "d14",
+       "name": "Raichur",
+       "blocks": [
+        "Raichur",
+        "Manvi",
+        "Sindhanur"
+       ]
+      },
+      {
+       "id": "d15",
+       "name": "Bidar",
+       "blocks": [
+        "Bidar",
+        "Basavakalyan",
+        "Humnabad"
+       ]
+      }
+     ]
+    }
+   ],
+   "geoTrend": {
+    "divisions": [
+     "Bengaluru",
+     "Mysuru",
+     "Belagavi",
+     "Kalaburagi"
+    ],
+    "districts": {
+     "Bengaluru": [
+      "Bengaluru Urban",
+      "Bengaluru Rural",
+      "Tumakuru",
+      "Kolar",
+      "Ramanagara"
+     ],
+     "Mysuru": [
+      "Mysuru",
+      "Mandya",
+      "Hassan",
+      "Udupi",
+      "Dakshina Kannada",
+      "Chamarajanagar",
+      "Kodagu"
+     ],
+     "Belagavi": [
+      "Belagavi",
+      "Dharwad",
+      "Haveri",
+      "Vijayapura",
+      "Bagalkote"
+     ],
+     "Kalaburagi": [
+      "Kalaburagi",
+      "Ballari",
+      "Bidar",
+      "Raichur",
+      "Koppal",
+      "Yadgir"
+     ]
+    },
+    "blocks": {
+     "Udupi": [
+      "Udupi",
+      "Kundapura",
+      "Karkala",
+      "Brahmavara",
+      "Byndoor"
+     ],
+     "Mysuru": [
+      "Mysuru North",
+      "Mysuru South",
+      "Hunsur",
+      "Nanjangud",
+      "T Narasipura"
+     ],
+     "Dakshina Kannada": [
+      "Mangaluru",
+      "Bantwal",
+      "Puttur",
+      "Sullia"
+     ],
+     "Kalaburagi": [
+      "Aland",
+      "Afzalpur",
+      "Chittapur"
+     ]
+    },
+    "sectors": {
+     "Udupi": [
+      "Avarsee",
+      "Hiriadka",
+      "Manipal",
+      "Shirva",
+      "Kaup"
+     ],
+     "Kundapura": [
+      "Kundapura",
+      "Vandse",
+      "Trasi",
+      "Gangolli"
+     ],
+     "Hunsur": [
+      "Hunsur",
+      "Bilikere",
+      "Hanagodu"
+     ]
+    }
+   },
+   "blockWord": " Taluk",
+   "appName": "Samasta"
+  },
+  "rajasthan": {
+   "key": "rajasthan",
+   "name": "Rajasthan",
+   "short": "RJ",
+   "mapMod": "./data/rajasthan-districts.js",
+   "geoDef": [
+    {
+     "id": "rjv1",
+     "name": "Jaipur Division",
+     "districts": [
+      {
+       "id": "rjd1",
+       "name": "Jaipur",
+       "blocks": [
+        "Jaipur Tehsil 1",
+        "Jaipur Tehsil 2",
+        "Jaipur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd2",
+       "name": "Alwar",
+       "blocks": [
+        "Alwar Tehsil 1",
+        "Alwar Tehsil 2",
+        "Alwar Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd3",
+       "name": "Dausa",
+       "blocks": [
+        "Dausa Tehsil 1",
+        "Dausa Tehsil 2",
+        "Dausa Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd4",
+       "name": "Sikar",
+       "blocks": [
+        "Sikar Tehsil 1",
+        "Sikar Tehsil 2",
+        "Sikar Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd5",
+       "name": "Jhunjhunu",
+       "blocks": [
+        "Jhunjhunu Tehsil 1",
+        "Jhunjhunu Tehsil 2",
+        "Jhunjhunu Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv2",
+     "name": "Ajmer Division",
+     "districts": [
+      {
+       "id": "rjd6",
+       "name": "Ajmer",
+       "blocks": [
+        "Ajmer Tehsil 1",
+        "Ajmer Tehsil 2",
+        "Ajmer Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd7",
+       "name": "Bhilwara",
+       "blocks": [
+        "Bhilwara Tehsil 1",
+        "Bhilwara Tehsil 2",
+        "Bhilwara Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd8",
+       "name": "Nagaur",
+       "blocks": [
+        "Nagaur Tehsil 1",
+        "Nagaur Tehsil 2",
+        "Nagaur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd9",
+       "name": "Tonk",
+       "blocks": [
+        "Tonk Tehsil 1",
+        "Tonk Tehsil 2",
+        "Tonk Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv3",
+     "name": "Bikaner Division",
+     "districts": [
+      {
+       "id": "rjd10",
+       "name": "Bikaner",
+       "blocks": [
+        "Bikaner Tehsil 1",
+        "Bikaner Tehsil 2",
+        "Bikaner Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd11",
+       "name": "Churu",
+       "blocks": [
+        "Churu Tehsil 1",
+        "Churu Tehsil 2",
+        "Churu Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd12",
+       "name": "Ganganagar",
+       "blocks": [
+        "Ganganagar Tehsil 1",
+        "Ganganagar Tehsil 2",
+        "Ganganagar Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd13",
+       "name": "Hanumangarh",
+       "blocks": [
+        "Hanumangarh Tehsil 1",
+        "Hanumangarh Tehsil 2",
+        "Hanumangarh Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv4",
+     "name": "Jodhpur Division",
+     "districts": [
+      {
+       "id": "rjd14",
+       "name": "Jodhpur",
+       "blocks": [
+        "Jodhpur Tehsil 1",
+        "Jodhpur Tehsil 2",
+        "Jodhpur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd15",
+       "name": "Barmer",
+       "blocks": [
+        "Barmer Tehsil 1",
+        "Barmer Tehsil 2",
+        "Barmer Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd16",
+       "name": "Jaisalmer",
+       "blocks": [
+        "Jaisalmer Tehsil 1",
+        "Jaisalmer Tehsil 2",
+        "Jaisalmer Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd17",
+       "name": "Jalore",
+       "blocks": [
+        "Jalore Tehsil 1",
+        "Jalore Tehsil 2",
+        "Jalore Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd18",
+       "name": "Pali",
+       "blocks": [
+        "Pali Tehsil 1",
+        "Pali Tehsil 2",
+        "Pali Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd19",
+       "name": "Sirohi",
+       "blocks": [
+        "Sirohi Tehsil 1",
+        "Sirohi Tehsil 2",
+        "Sirohi Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv5",
+     "name": "Udaipur Division",
+     "districts": [
+      {
+       "id": "rjd20",
+       "name": "Udaipur",
+       "blocks": [
+        "Udaipur Tehsil 1",
+        "Udaipur Tehsil 2",
+        "Udaipur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd21",
+       "name": "Banswara",
+       "blocks": [
+        "Banswara Tehsil 1",
+        "Banswara Tehsil 2",
+        "Banswara Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd22",
+       "name": "Chittorgarh",
+       "blocks": [
+        "Chittorgarh Tehsil 1",
+        "Chittorgarh Tehsil 2",
+        "Chittorgarh Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd23",
+       "name": "Dungarpur",
+       "blocks": [
+        "Dungarpur Tehsil 1",
+        "Dungarpur Tehsil 2",
+        "Dungarpur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd24",
+       "name": "Pratapgarh",
+       "blocks": [
+        "Pratapgarh Tehsil 1",
+        "Pratapgarh Tehsil 2",
+        "Pratapgarh Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd25",
+       "name": "Rajsamand",
+       "blocks": [
+        "Rajsamand Tehsil 1",
+        "Rajsamand Tehsil 2",
+        "Rajsamand Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv6",
+     "name": "Kota Division",
+     "districts": [
+      {
+       "id": "rjd26",
+       "name": "Kota",
+       "blocks": [
+        "Kota Tehsil 1",
+        "Kota Tehsil 2",
+        "Kota Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd27",
+       "name": "Baran",
+       "blocks": [
+        "Baran Tehsil 1",
+        "Baran Tehsil 2",
+        "Baran Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd28",
+       "name": "Bundi",
+       "blocks": [
+        "Bundi Tehsil 1",
+        "Bundi Tehsil 2",
+        "Bundi Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd29",
+       "name": "Jhalawar",
+       "blocks": [
+        "Jhalawar Tehsil 1",
+        "Jhalawar Tehsil 2",
+        "Jhalawar Tehsil 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rjv7",
+     "name": "Bharatpur Division",
+     "districts": [
+      {
+       "id": "rjd30",
+       "name": "Bharatpur",
+       "blocks": [
+        "Bharatpur Tehsil 1",
+        "Bharatpur Tehsil 2",
+        "Bharatpur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd31",
+       "name": "Dholpur",
+       "blocks": [
+        "Dholpur Tehsil 1",
+        "Dholpur Tehsil 2",
+        "Dholpur Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd32",
+       "name": "Karauli",
+       "blocks": [
+        "Karauli Tehsil 1",
+        "Karauli Tehsil 2",
+        "Karauli Tehsil 3"
+       ]
+      },
+      {
+       "id": "rjd33",
+       "name": "Sawai Madhopur",
+       "blocks": [
+        "Sawai Madhopur Tehsil 1",
+        "Sawai Madhopur Tehsil 2",
+        "Sawai Madhopur Tehsil 3"
+       ]
+      }
+     ]
+    }
+   ],
+   "geoTrend": {
+    "divisions": [
+     "Jaipur",
+     "Ajmer",
+     "Bikaner",
+     "Jodhpur",
+     "Udaipur",
+     "Kota",
+     "Bharatpur"
+    ],
+    "districts": {
+     "Jaipur": [
+      "Jaipur",
+      "Alwar",
+      "Dausa",
+      "Sikar",
+      "Jhunjhunu"
+     ],
+     "Ajmer": [
+      "Ajmer",
+      "Bhilwara",
+      "Nagaur",
+      "Tonk"
+     ],
+     "Bikaner": [
+      "Bikaner",
+      "Churu",
+      "Ganganagar",
+      "Hanumangarh"
+     ],
+     "Jodhpur": [
+      "Jodhpur",
+      "Barmer",
+      "Jaisalmer",
+      "Jalore",
+      "Pali",
+      "Sirohi"
+     ],
+     "Udaipur": [
+      "Udaipur",
+      "Banswara",
+      "Chittorgarh",
+      "Dungarpur",
+      "Pratapgarh",
+      "Rajsamand"
+     ],
+     "Kota": [
+      "Kota",
+      "Baran",
+      "Bundi",
+      "Jhalawar"
+     ],
+     "Bharatpur": [
+      "Bharatpur",
+      "Dholpur",
+      "Karauli",
+      "Sawai Madhopur"
+     ]
+    },
+    "blocks": {},
+    "sectors": {}
+   },
+   "blockWord": "",
+   "appName": "CHIP 2.0"
+  },
+  "maharashtra": {
+   "key": "maharashtra",
+   "name": "Maharashtra",
+   "short": "MH",
+   "mapMod": "./data/maharashtra-districts.js",
+   "geoDef": [
+    {
+     "id": "mhv1",
+     "name": "Konkan Division",
+     "districts": [
+      {
+       "id": "mhd1",
+       "name": "Mumbai",
+       "blocks": [
+        "Mumbai Taluka 1",
+        "Mumbai Taluka 2",
+        "Mumbai Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd2",
+       "name": "Thane",
+       "blocks": [
+        "Thane Taluka 1",
+        "Thane Taluka 2",
+        "Thane Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd3",
+       "name": "Palghar",
+       "blocks": [
+        "Palghar Taluka 1",
+        "Palghar Taluka 2",
+        "Palghar Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd4",
+       "name": "Raigad",
+       "blocks": [
+        "Raigad Taluka 1",
+        "Raigad Taluka 2",
+        "Raigad Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd5",
+       "name": "Ratnagiri",
+       "blocks": [
+        "Ratnagiri Taluka 1",
+        "Ratnagiri Taluka 2",
+        "Ratnagiri Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd6",
+       "name": "Sindhudurg",
+       "blocks": [
+        "Sindhudurg Taluka 1",
+        "Sindhudurg Taluka 2",
+        "Sindhudurg Taluka 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mhv2",
+     "name": "Pune Division",
+     "districts": [
+      {
+       "id": "mhd7",
+       "name": "Pune",
+       "blocks": [
+        "Pune Taluka 1",
+        "Pune Taluka 2",
+        "Pune Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd8",
+       "name": "Satara",
+       "blocks": [
+        "Satara Taluka 1",
+        "Satara Taluka 2",
+        "Satara Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd9",
+       "name": "Sangli",
+       "blocks": [
+        "Sangli Taluka 1",
+        "Sangli Taluka 2",
+        "Sangli Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd10",
+       "name": "Solapur",
+       "blocks": [
+        "Solapur Taluka 1",
+        "Solapur Taluka 2",
+        "Solapur Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd11",
+       "name": "Kolhapur",
+       "blocks": [
+        "Kolhapur Taluka 1",
+        "Kolhapur Taluka 2",
+        "Kolhapur Taluka 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mhv3",
+     "name": "Nashik Division",
+     "districts": [
+      {
+       "id": "mhd12",
+       "name": "Nashik",
+       "blocks": [
+        "Nashik Taluka 1",
+        "Nashik Taluka 2",
+        "Nashik Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd13",
+       "name": "Dhule",
+       "blocks": [
+        "Dhule Taluka 1",
+        "Dhule Taluka 2",
+        "Dhule Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd14",
+       "name": "Nandurbar",
+       "blocks": [
+        "Nandurbar Taluka 1",
+        "Nandurbar Taluka 2",
+        "Nandurbar Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd15",
+       "name": "Jalgaon",
+       "blocks": [
+        "Jalgaon Taluka 1",
+        "Jalgaon Taluka 2",
+        "Jalgaon Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd16",
+       "name": "Ahmednagar",
+       "blocks": [
+        "Ahmednagar Taluka 1",
+        "Ahmednagar Taluka 2",
+        "Ahmednagar Taluka 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mhv4",
+     "name": "Aurangabad Division",
+     "districts": [
+      {
+       "id": "mhd17",
+       "name": "Aurangabad",
+       "blocks": [
+        "Aurangabad Taluka 1",
+        "Aurangabad Taluka 2",
+        "Aurangabad Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd18",
+       "name": "Jalna",
+       "blocks": [
+        "Jalna Taluka 1",
+        "Jalna Taluka 2",
+        "Jalna Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd19",
+       "name": "Parbhani",
+       "blocks": [
+        "Parbhani Taluka 1",
+        "Parbhani Taluka 2",
+        "Parbhani Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd20",
+       "name": "Hingoli",
+       "blocks": [
+        "Hingoli Taluka 1",
+        "Hingoli Taluka 2",
+        "Hingoli Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd21",
+       "name": "Beed",
+       "blocks": [
+        "Beed Taluka 1",
+        "Beed Taluka 2",
+        "Beed Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd22",
+       "name": "Nanded",
+       "blocks": [
+        "Nanded Taluka 1",
+        "Nanded Taluka 2",
+        "Nanded Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd23",
+       "name": "Latur",
+       "blocks": [
+        "Latur Taluka 1",
+        "Latur Taluka 2",
+        "Latur Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd24",
+       "name": "Osmanabad",
+       "blocks": [
+        "Osmanabad Taluka 1",
+        "Osmanabad Taluka 2",
+        "Osmanabad Taluka 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mhv5",
+     "name": "Amravati Division",
+     "districts": [
+      {
+       "id": "mhd25",
+       "name": "Amravati",
+       "blocks": [
+        "Amravati Taluka 1",
+        "Amravati Taluka 2",
+        "Amravati Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd26",
+       "name": "Akola",
+       "blocks": [
+        "Akola Taluka 1",
+        "Akola Taluka 2",
+        "Akola Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd27",
+       "name": "Washim",
+       "blocks": [
+        "Washim Taluka 1",
+        "Washim Taluka 2",
+        "Washim Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd28",
+       "name": "Buldhana",
+       "blocks": [
+        "Buldhana Taluka 1",
+        "Buldhana Taluka 2",
+        "Buldhana Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd29",
+       "name": "Yavatmal",
+       "blocks": [
+        "Yavatmal Taluka 1",
+        "Yavatmal Taluka 2",
+        "Yavatmal Taluka 3"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mhv6",
+     "name": "Nagpur Division",
+     "districts": [
+      {
+       "id": "mhd30",
+       "name": "Nagpur",
+       "blocks": [
+        "Nagpur Taluka 1",
+        "Nagpur Taluka 2",
+        "Nagpur Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd31",
+       "name": "Wardha",
+       "blocks": [
+        "Wardha Taluka 1",
+        "Wardha Taluka 2",
+        "Wardha Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd32",
+       "name": "Chandrapur",
+       "blocks": [
+        "Chandrapur Taluka 1",
+        "Chandrapur Taluka 2",
+        "Chandrapur Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd33",
+       "name": "Bhandara",
+       "blocks": [
+        "Bhandara Taluka 1",
+        "Bhandara Taluka 2",
+        "Bhandara Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd34",
+       "name": "Gondia",
+       "blocks": [
+        "Gondia Taluka 1",
+        "Gondia Taluka 2",
+        "Gondia Taluka 3"
+       ]
+      },
+      {
+       "id": "mhd35",
+       "name": "Gadchiroli",
+       "blocks": [
+        "Gadchiroli Taluka 1",
+        "Gadchiroli Taluka 2",
+        "Gadchiroli Taluka 3"
+       ]
+      }
+     ]
+    }
+   ],
+   "geoTrend": {
+    "divisions": [
+     "Konkan",
+     "Pune",
+     "Nashik",
+     "Aurangabad",
+     "Amravati",
+     "Nagpur"
+    ],
+    "districts": {
+     "Konkan": [
+      "Mumbai",
+      "Thane",
+      "Palghar",
+      "Raigad",
+      "Ratnagiri",
+      "Sindhudurg"
+     ],
+     "Pune": [
+      "Pune",
+      "Satara",
+      "Sangli",
+      "Solapur",
+      "Kolhapur"
+     ],
+     "Nashik": [
+      "Nashik",
+      "Dhule",
+      "Nandurbar",
+      "Jalgaon",
+      "Ahmednagar"
+     ],
+     "Aurangabad": [
+      "Aurangabad",
+      "Jalna",
+      "Parbhani",
+      "Hingoli",
+      "Beed",
+      "Nanded",
+      "Latur",
+      "Osmanabad"
+     ],
+     "Amravati": [
+      "Amravati",
+      "Akola",
+      "Washim",
+      "Buldhana",
+      "Yavatmal"
+     ],
+     "Nagpur": [
+      "Nagpur",
+      "Wardha",
+      "Chandrapur",
+      "Bhandara",
+      "Gondia",
+      "Gadchiroli"
+     ]
+    },
+    "blocks": {},
+    "sectors": {}
+   },
+   "blockWord": "",
+   "appName": "E-Suchi"
+  }
+ },
+ "STATE_LIST": [
+  "karnataka",
+  "rajasthan",
+  "maharashtra"
+ ],
+ "NOTIFICATIONS": [
+  {
+   "label": "Today",
+   "items": [
+    {
+     "letter": "S",
+     "color": "#3768B5",
+     "title": "Monthly Health Camp Preparation",
+     "desc": "Coordinate with local health workers to set up the district health camp schedule.",
+     "rel": "2 hours ago",
+     "time": "10:16AM",
+     "unread": true
+    },
+    {
+     "letter": "M",
+     "color": "#9333EA",
+     "title": "Data Collection Review",
+     "desc": "Review the health survey data collected by ASHA workers by Datia block.",
+     "rel": "6 hours ago",
+     "time": "08:19AM",
+     "unread": true
+    },
+    {
+     "letter": "H",
+     "color": "#DCB117",
+     "title": "Community Awareness Program",
+     "desc": "Organize an awareness session on maternal health for Dattapur PHC.",
+     "rel": "12 hours ago",
+     "time": "06:16AM",
+     "unread": false
+    }
+   ]
+  },
+  {
+   "label": "Yesterday",
+   "items": [
+    {
+     "letter": "H",
+     "color": "#C95F2A",
+     "title": "Monthly Health Camp Preparation",
+     "desc": "Coordinate with local health workers to set up the district health camp schedule.",
+     "rel": "22 hours ago",
+     "time": "08:36AM",
+     "unread": true
+    },
+    {
+     "letter": "I",
+     "color": "#8FB4E8",
+     "title": "Community Awareness Program",
+     "desc": "Organize an awareness session on maternal health for Dattapur PHC.",
+     "rel": "23 hours ago",
+     "time": "09:36AM",
+     "unread": false
+    }
+   ]
+  },
+  {
+   "label": "Saturday, 18/04/2026",
+   "items": [
+    {
+     "letter": "S",
+     "color": "#3D8C40",
+     "title": "Monthly Health Camp Preparation",
+     "desc": "Coordinate with local health workers to set up the district health camp schedule.",
+     "rel": "18/04/2026",
+     "time": "11:36AM",
+     "unread": true
+    },
+    {
+     "letter": "P",
+     "color": "#FF00A1",
+     "title": "Community Awareness Program",
+     "desc": "Organize an awareness session on maternal health for Dattapur PHC.",
+     "rel": "18/04/2026",
+     "time": "09:14AM",
+     "unread": false
+    }
+   ]
+  }
+ ],
+ "CASCADES": {
+  "dhs": [
+   [
+    "DHS Coverage Cascade",
+    [
+     [
+      "Total Census Population",
+      1250000
+     ],
+     [
+      "Total Target Population",
+      980000
+     ],
+     [
+      "Total Registered Population",
+      760000
+     ],
+     [
+      "Total Surveyed Population",
+      580000
+     ],
+     [
+      "Total ABHA Created / Linked",
+      340000
+     ]
+    ]
+   ],
+   [
+    "Health Condition Cascade",
+    [
+     [
+      "Total Registered Population",
+      760000
+     ],
+     [
+      "Total Surveyed Population",
+      580000
+     ],
+     [
+      "Total Vulnerable Population",
+      220000
+     ],
+     [
+      "Population with Any Disease",
+      140000
+     ],
+     [
+      "Population Under Treatment",
+      90000
+     ]
+    ]
+   ]
+  ],
+  "fp": [
+   [
+    "Eligible Couple Cascade",
+    [
+     [
+      "Estimated Eligible Couples",
+      732000
+     ],
+     [
+      "Eligible Couples Listed",
+      640000
+     ],
+     [
+      "Eligible Couples Surveyed",
+      540000
+     ],
+     [
+      "Couples Counselled",
+      410000
+     ],
+     [
+      "Method Adopted",
+      290000
+     ]
+    ]
+   ],
+   [
+    "Method Follow-up Cascade",
+    [
+     [
+      "Method Adopted",
+      290000
+     ],
+     [
+      "1st Follow-up Completed",
+      236000
+     ],
+     [
+      "Routine Follow-up Completed",
+      188000
+     ],
+     [
+      "Continued at 12 Months",
+      152000
+     ]
+    ]
+   ]
+  ],
+  "mh": [
+   [
+    "ANC Cascade",
+    [
+     [
+      "Estimated Pregnancies",
+      214000
+     ],
+     [
+      "ANC Registered",
+      186000
+     ],
+     [
+      "Registered in 1st Trimester",
+      132000
+     ],
+     [
+      "4 ANC Checkups",
+      104000
+     ],
+     [
+      "Institutional Delivery",
+      96000
+     ]
+    ]
+   ],
+   [
+    "High-Risk Pregnancy Cascade",
+    [
+     [
+      "ANC Registered",
+      186000
+     ],
+     [
+      "High-Risk Identified",
+      28400
+     ],
+     [
+      "High-Risk Referred",
+      21800
+     ],
+     [
+      "High-Risk Managed",
+      16900
+     ],
+     [
+      "Safe Delivery",
+      15200
+     ]
+    ]
+   ]
+  ],
+  "ch": [
+   [
+    "Newborn Care Cascade",
+    [
+     [
+      "Estimated Live Births",
+      102000
+     ],
+     [
+      "Live Births Registered",
+      94000
+     ],
+     [
+      "HBNC Started",
+      81000
+     ],
+     [
+      "HBNC Completed (7 Visits)",
+      64000
+     ],
+     [
+      "Weight Recorded at 6 Weeks",
+      52000
+     ]
+    ]
+   ],
+   [
+    "Malnutrition Cascade",
+    [
+     [
+      "Children 0–5 Screened",
+      412000
+     ],
+     [
+      "Underweight Identified",
+      61000
+     ],
+     [
+      "Referred to NRC",
+      18400
+     ],
+     [
+      "Admitted at NRC",
+      12100
+     ],
+     [
+      "Recovered",
+      8900
+     ]
+    ]
+   ]
+  ],
+  "ncd": [
+   [
+    "Screening Cascade",
+    [
+     [
+      "Population Above 30 Years",
+      3240000
+     ],
+     [
+      "CBAC Completed",
+      2180000
+     ],
+     [
+      "CBAC Score 4 and Above",
+      412000
+     ],
+     [
+      "Screened at HWC",
+      298000
+     ],
+     [
+      "Diagnosed",
+      96000
+     ]
+    ]
+   ],
+   [
+    "Treatment Cascade",
+    [
+     [
+      "Diagnosed",
+      96000
+     ],
+     [
+      "Put on Treatment",
+      74000
+     ],
+     [
+      "Follow-up Completed",
+      52000
+     ],
+     [
+      "Under Control",
+      31000
+     ]
+    ]
+   ]
+  ],
+  "imm": [
+   [
+    "Child Immunization Cascade",
+    [
+     [
+      "Children Due",
+      940000
+     ],
+     [
+      "BCG Given",
+      902000
+     ],
+     [
+      "Penta-3 Given",
+      846000
+     ],
+     [
+      "MR-1 Given",
+      798000
+     ],
+     [
+      "Fully Immunized",
+      742000
+     ]
+    ]
+   ],
+   [
+    "Session Cascade",
+    [
+     [
+      "Sessions Planned",
+      48200
+     ],
+     [
+      "Sessions Held",
+      44100
+     ],
+     [
+      "Vaccines Available",
+      42600
+     ],
+     [
+      "Sessions with Full Attendance",
+      31800
+     ]
+    ]
+   ]
+  ],
+  "larvae": [
+   [
+    "Household Survey Cascade",
+    [
+     [
+      "Registered Households",
+      980000
+     ],
+     [
+      "Households Surveyed",
+      750000
+     ],
+     [
+      "Larvae Found",
+      86000
+     ],
+     [
+      "Source Reduction Done",
+      71000
+     ],
+     [
+      "Re-inspected and Clear",
+      58000
+     ]
+    ]
+   ],
+   [
+    "Fever Case Cascade",
+    [
+     [
+      "Fever Cases Reported",
+      42000
+     ],
+     [
+      "Cases Tested",
+      36500
+     ],
+     [
+      "Cases Positive",
+      4100
+     ],
+     [
+      "Cases Treated",
+      3900
+     ]
+    ]
+   ]
+  ],
+  "sicklecell": [
+   [
+    "Screening Cascade",
+    [
+     [
+      "Target Population",
+      410000
+     ],
+     [
+      "Beneficiaries Screened",
+      258000
+     ],
+     [
+      "Solubility Test Positive",
+      18400
+     ],
+     [
+      "HPLC Confirmed",
+      9600
+     ],
+     [
+      "Cards Issued",
+      7200
+     ]
+    ]
+   ],
+   [
+    "Care Cascade",
+    [
+     [
+      "Confirmed Cases",
+      9600
+     ],
+     [
+      "Linked to Care",
+      7400
+     ],
+     [
+      "On Hydroxyurea",
+      4800
+     ],
+     [
+      "Regular Follow-up",
+      3600
+     ]
+    ]
+   ]
+  ]
+ },
+ "CV_PERIODS": [
+  "This month",
+  "Last month",
+  "Last quarter",
+  "Last 6 months",
+  "This year"
+ ],
+ "DHS_TABS": [
+  [
+   "program",
+   "Program View",
+   "Domain details"
+  ],
+  [
+   "cascade",
+   "Cascade View",
+   "Data visualisation"
+  ],
+  [
+   "trend",
+   "Trend View",
+   "Historical patterns"
+  ],
+  [
+   "critical",
+   "Critical Alerts",
+   "Priority issues"
+  ],
+  [
+   "analytics",
+   "Analytics",
+   "Data insights"
+  ]
+ ]
+}
