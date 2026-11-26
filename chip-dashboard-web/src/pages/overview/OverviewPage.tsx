@@ -18,7 +18,7 @@ import { Link, useParams } from "react-router"
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { usePageHeader } from "@/components/layout/AppShell"
 import { Card, CardHeader, DeltaChip, ErrorState, ProgressBar, SkeletonBlock, tint } from "@/components/ui"
-import { useMeta, useOverview } from "@/lib/api"
+import { useMe, useMeta, useOverview } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
 import { programIcon } from "@/lib/nav"
 import type { Kpi, MetricKey, Overview, ProgramCard } from "@/lib/types"
@@ -109,6 +109,8 @@ function OverviewSkeleton() {
 
 function Hero({ data }: { data: Overview }) {
   const h = data.hero
+  const { data: me } = useMe()
+  const firstName = me?.name.split(" ")[0] ?? ""
   const stats = [
     { label: "Records today", value: formatInt(h.recordsToday) },
     { label: "ASHAs active", value: formatInt(h.ashasActive) },
@@ -122,7 +124,8 @@ function Hero({ data }: { data: Overview }) {
           Today · {todayLabel}
         </Text>
         <Heading level="h1" className="mt-1 text-[26px] leading-tight">
-          {greeting()}, Sufiyan
+          {greeting()}
+          {firstName && `, ${firstName}`}
         </Heading>
         <Text className="text-ui-fg-subtle mt-2 max-w-2xl">{h.summary}</Text>
       </div>

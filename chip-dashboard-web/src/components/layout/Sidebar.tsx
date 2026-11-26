@@ -1,7 +1,7 @@
-import { SidebarLeft } from "@medusajs/icons"
-import { Avatar, IconButton, Text, Tooltip, clx } from "@medusajs/ui"
-import { NavLink, useParams } from "react-router"
-import { useMeta } from "@/lib/api"
+import { ArrowRightOnRectangle, EllipsisHorizontal, SidebarLeft } from "@medusajs/icons"
+import { Avatar, DropdownMenu, IconButton, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { NavLink, useNavigate, useParams } from "react-router"
+import { useLogout, useMe, useMeta } from "@/lib/api"
 import { ADMINISTRATION, DashboardIcon, OPERATIONS, PROGRAM_ORDER, programIcon, type Icon } from "@/lib/nav"
 
 function Item({
@@ -119,19 +119,71 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         ))}
       </nav>
 
-      <div className={clx("border-ui-border-base flex items-center gap-2.5 border-t px-3 py-3", collapsed && "justify-center")}>
-        <Avatar fallback="SK" size="small" />
-        {!collapsed && (
-          <div className="min-w-0">
-            <Text size="small" weight="plus" className="truncate">
-              Sufiyan Saifi
-            </Text>
-            <Text size="xsmall" className="text-ui-fg-muted truncate">
-              State Nodal Officer
-            </Text>
-          </div>
-        )}
-      </div>
+      <UserMenu collapsed={collapsed} />
     </aside>
+  )
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/)
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1]![0] : "")).toUpperCase() || "?"
+}
+
+/** Signed-in user + sign-out, pinned to the bottom of the sidebar. */
+function UserMenu({ collapsed }: { collapsed: boolean }) {
+  const { data: me } = useMe()
+  const logout = useLogout()
+  const navigate = useNavigate()
+  if (!me) return null
+
+  const signOut = () =>
+    logout.mutate(undefined, {
+      onSettled: () => navigate("/login", { replace: true }),
+      onError: () => toast.error("Signed out on this device, but the server couldn't be reached"),
+    })
+
+  return (
+    <DropdownMenu>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className={clx(
+            "border-ui-border-base hover:bg-ui-bg-base-hover flex w-full items-center gap-2.5 border-t px-3 py-3 text-left outline-none focus-visible:shadow-borders-interactive-with-focus",
+            collapsed && "justify-center",
+          )}
+          aria-label={`Account: ${me.name}`}
+        >
+          <Avatar fallback={initials(me.name)} size="small" />
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1">
+                <Text size="small" weight="plus" className="truncate">
+                  {me.name}
+                </Text>
+                <Text size="xsmall" className="text-ui-fg-muted truncate">
+                  {me.role}
+                </Text>
+              </span>
+              <EllipsisHorizontal className="text-ui-fg-muted shrink-0" />
+            </>
+          )}
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content side="top" align="start" className="min-w-[220px]">
+        <div className="px-2 py-1.5">
+          <Text size="small" weight="plus" className="truncate">
+            {me.name}
+          </Text>
+          <Text size="xsmall" className="text-ui-fg-muted truncate">
+            {me.email}
+          </Text>
+        </div>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onClick={signOut} disabled={logout.isPending}>
+          <ArrowRightOnRectangle className="text-ui-fg-subtle" />
+          Sign out
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
   )
 }

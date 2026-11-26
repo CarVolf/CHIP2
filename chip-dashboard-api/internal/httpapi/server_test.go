@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -8,22 +9,63 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/auth"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/store"
 )
 
-func newTestServer(t *testing.T) http.Handler {
+// testServer wraps the API with an in-memory user store. Requests made with
+// do() carry the session of an active Rajasthan State Admin unless the
+// session is cleared, plus the CSRF header.
+type testServer struct {
+	http.Handler
+	users *auth.Memory
+	token string
+}
+
+func newEnv(t *testing.T) *testServer {
 	t.Helper()
 	d, err := fixtures.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	return New(d, store.NewMemory(), log, Config{AllowedOrigins: []string{"http://localhost:5180"}}).Handler()
+	users := auth.NewMemory()
+	h := New(d, store.NewMemory(), users, log, Config{AllowedOrigins: []string{"http://localhost:5180"}}).Handler()
+	ts := &testServer{Handler: h, users: users}
+	ts.token = ts.sessionFor(t, "admin@rj.gov.in", auth.AdminRole, "rajasthan", auth.StatusActive)
+	return ts
 }
 
+// sessionFor creates a user and a live session for it, returning the token.
+func (ts *testServer) sessionFor(t *testing.T, email, role, state string, status auth.Status) string {
+	t.Helper()
+	ctx := context.Background()
+	u, err := ts.users.CreateUser(ctx, auth.NewUser{Email: email, Name: "Test " + role, Mobile: "9876543210", Role: role, State: state, EmployeeID: "EMP1", Status: status})
+	if err != nil {
+		t.Fatal(err)
+	}
+	token, hash, _ := auth.NewSessionToken()
+	if err := ts.users.CreateSession(ctx, auth.Session{TokenHash: hash, UserID: u.ID, CreatedAt: time.Now(), ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	return token
+}
+
+func newTestServer(t *testing.T) *testServer { return newEnv(t) }
+
 func do(t *testing.T, h http.Handler, method, path, body string) (*httptest.ResponseRecorder, map[string]any) {
+	t.Helper()
+	token := ""
+	if ts, ok := h.(*testServer); ok {
+		token = ts.token
+	}
+	return doAs(t, h, token, method, path, body)
+}
+
+func doAs(t *testing.T, h http.Handler, token, method, path, body string) (*httptest.ResponseRecorder, map[string]any) {
 	t.Helper()
 	var rd io.Reader
 	if body != "" {
@@ -31,6 +73,10 @@ func do(t *testing.T, h http.Handler, method, path, body string) (*httptest.Resp
 	}
 	req := httptest.NewRequest(method, path, rd)
 	req.Header.Set("Origin", "http://localhost:5180")
+	req.Header.Set(csrfHeader, "1")
+	if token != "" {
+		req.AddCookie(&http.Cookie{Name: cookieInsecure, Value: token})
+	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	var out map[string]any
@@ -51,11 +97,11 @@ func TestReadEndpoints(t *testing.T) {
 		{"/api/v1/states/rajasthan/overview", 200},
 		{"/api/v1/states/rajasthan/overview?metric=imm", 200},
 		{"/api/v1/states/rajasthan/overview?metric=bogus", 400},
-		{"/api/v1/states/nowhere/overview", 404},
-		{"/api/v1/states/maharashtra/geo", 200},
+		{"/api/v1/states/nowhere/overview", 403},
+		{"/api/v1/states/maharashtra/geo", 403}, // signed-in user belongs to Rajasthan
 		{"/api/v1/states/rajasthan/boundaries", 200},
-		{"/api/v1/states/karnataka/boundaries", 200},
-		{"/api/v1/states/nowhere/boundaries", 404},
+		{"/api/v1/states/karnataka/boundaries", 403},
+		{"/api/v1/states/nowhere/boundaries", 403},
 		{"/api/v1/states/rajasthan/programs/dhs", 200},
 		{"/api/v1/states/rajasthan/programs/larvae", 200},
 		{"/api/v1/states/rajasthan/programs/nope", 404},
@@ -129,7 +175,7 @@ func TestCORS(t *testing.T) {
 	if rec.Header().Get("Access-Control-Allow-Origin") != "http://localhost:5180" {
 		t.Error("allowed origin not echoed")
 	}
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/auth/options", nil)
 	req.Header.Set("Origin", "https://evil.example")
 	rec2 := httptest.NewRecorder()
 	h.ServeHTTP(rec2, req)
@@ -154,9 +200,8 @@ func TestCreateAndListActions(t *testing.T) {
 	if n := len(list["actions"].([]any)); n != 1 {
 		t.Errorf("rajasthan actions = %d", n)
 	}
-	_, other := do(t, h, http.MethodGet, "/api/v1/states/karnataka/actions", "")
-	if n := len(other["actions"].([]any)); n != 0 {
-		t.Errorf("karnataka actions = %d, want 0 (scoped by state)", n)
+	if rec, _ := do(t, h, http.MethodGet, "/api/v1/states/karnataka/actions", ""); rec.Code != http.StatusForbidden {
+		t.Errorf("other state's actions = %d, want 403", rec.Code)
 	}
 }
 

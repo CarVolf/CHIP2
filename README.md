@@ -5,17 +5,25 @@ Redesign of the CHIP 2.0 (CHIPV2-Web) dashboard, built from the Samasta prototyp
 | Folder | What | Local port |
 | --- | --- | --- |
 | `chip-dashboard-web/` | React 18 + Vite + TypeScript, [Medusa UI](https://docs.medusajs.com/ui) themed with the CHIP design tokens, TanStack Query, Recharts | 5180 |
-| `chip-dashboard-api/` | Go 1.23 API, standard library only | 8090 |
+| `chip-dashboard-api/` | Go 1.26 API (standard library + pgx and x/crypto) | 8090 |
 
 Ports 3000 and 5173 belong to another project on this machine, so don't use them here.
 
 ## Running locally
 
-Run both natively, without Docker. `.claude/launch.json` defines the `api` and `web` dev servers.
+Run everything natively, without Docker. `.claude/launch.json` defines the `db`, `api` and `web` dev servers.
+
+**Database:** a portable PostgreSQL 17 lives in `~/.local/postgres`, with its data in `~/.local/share/chip-pg`. It listens on 127.0.0.1:5434, because 5433 belongs to another project. `chip-dashboard-api/.env.local` (gitignored) holds the local `DATABASE_URL`. The API creates its tables on startup.
+
+```bash
+~/.local/postgres/bin/postgres -D ~/.local/share/chip-pg
+```
 
 ```bash
 ~/.local/go/bin/go -C chip-dashboard-api run ./cmd/api
 ```
+
+`go.mod` pins Go 1.26.11, which the Go command downloads automatically the first time.
 
 ```bash
 npm --prefix chip-dashboard-web install && npm --prefix chip-dashboard-web run dev
@@ -23,11 +31,29 @@ npm --prefix chip-dashboard-web install && npm --prefix chip-dashboard-web run d
 
 Open http://localhost:5180. In development Vite proxies `/api` to the API on 8090. For other setups, set `VITE_API_BASE` in the web app and `ALLOWED_ORIGINS` / `API_ADDR` on the API (see `chip-dashboard-api/cmd/api/main.go`).
 
+## Sign-in and accounts
+
+- **Registration** (`/register`): name, official email, mobile, role, state, optional district, employee ID and password. New accounts are **pending** until a State Admin approves them.
+- **Approval** (Platform Users): an active **State Admin** approves (confirming the role), rejects, deactivates or reactivates accounts in their own state. Deactivating someone signs them out immediately.
+- **Sign-in:** email + password. Passwords are hashed with Argon2id. After 5 wrong passwords the account is locked for 15 minutes. Sign-in and registration are rate-limited per IP address. Unknown emails get the same answer as wrong passwords.
+- **Sessions:** a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` prefixed and Secure over https). The database stores only the token's SHA-256 hash. Sessions end after 8 hours idle or 7 days at most.
+- **CSRF:** every state-changing request must send `X-CHIP-Request: 1`.
+- **Access:** every data endpoint requires an active user, and users only see their own state.
+- **First admin:** create it with the CLI (prompts for the password):
+
+```bash
+~/.local/go/bin/go -C chip-dashboard-api run ./cmd/admin create-admin -email you@example.org -name "Full Name" -state rajasthan -mobile 9876543210 -employee-id EMP-1
+```
+
+Not built yet: password reset, email verification, multi-factor sign-in, and an audit log of admin actions.
+
 ## Checks
 
 ```bash
 ~/.local/go/bin/go -C chip-dashboard-api vet ./... && ~/.local/go/bin/go -C chip-dashboard-api test -race ./...
 ```
+
+To also run the Postgres integration test, point `TEST_DATABASE_URL` at a server where the user can create databases (the local `DATABASE_URL` works).
 
 ```bash
 npm --prefix chip-dashboard-web run build
@@ -57,5 +83,5 @@ The API serves sample data ported from the prototype. Golden tests check the Go 
 Not yet:
 
 - Other modules (Incentives, Action Tracker, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
-- No authentication, and actions are kept in memory, so they are lost when the API restarts. Both are required before this runs anywhere but a developer machine.
+- Actions raised from alerts are still kept in memory, so they are lost when the API restarts. Accounts and sessions are stored in Postgres.
 - PNG/PDF export, global search and quick actions show a "coming soon" toast.

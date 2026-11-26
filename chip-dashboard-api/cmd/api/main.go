@@ -8,6 +8,9 @@
 //	ALLOWED_ORIGINS  comma-separated browser origins for CORS (only needed
 //	                 when the web app is served from a different origin)
 //	                 (default http://localhost:5180,http://127.0.0.1:5180)
+//	DATABASE_URL     Postgres connection string (required; user accounts and
+//	                 sessions). Locally read from .env.local if not set.
+//	COOKIE_SECURE    auto (default) | always | never
 package main
 
 import (
@@ -21,6 +24,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/auth"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/config"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/httpapi"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/store"
@@ -42,10 +47,22 @@ func main() {
 }
 
 func run(log *slog.Logger) error {
+	if err := config.LoadDotEnv(".env.local"); err != nil {
+		return err
+	}
 	data, err := fixtures.Load()
 	if err != nil {
 		return err
 	}
+	dbURL := env("DATABASE_URL", "")
+	if dbURL == "" {
+		return errors.New("DATABASE_URL is not set (see README: Database)")
+	}
+	users, err := auth.OpenPostgres(context.Background(), dbURL)
+	if err != nil {
+		return err
+	}
+	defer users.Close()
 	var origins []string
 	for _, o := range strings.Split(env("ALLOWED_ORIGINS", "http://localhost:5180,http://127.0.0.1:5180"), ",") {
 		if o = strings.TrimSpace(o); o != "" {
@@ -57,8 +74,10 @@ func run(log *slog.Logger) error {
 		addr = ":" + port
 	}
 	srv := &http.Server{
-		Addr:              addr,
-		Handler:           httpapi.New(data, store.NewMemory(), log, httpapi.Config{AllowedOrigins: origins}).Handler(),
+		Addr: addr,
+		Handler: httpapi.New(data, store.NewMemory(), users, log, httpapi.Config{
+			AllowedOrigins: origins, CookieSecure: env("COOKIE_SECURE", "auto"),
+		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
