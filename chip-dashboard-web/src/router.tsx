@@ -15,7 +15,8 @@ import { CascadeTab } from "./pages/program/cascade/CascadeTab"
 import { ProgramLayout } from "./pages/program/ProgramLayout"
 import { ProgramViewTab } from "./pages/program/program-view/ProgramViewTab"
 import { TrendTab } from "./pages/program/trend/TrendTab"
-import { UsersPage } from "./pages/users/UsersPage"
+import { AccountSettings, SettingsPage, isAdmin } from "./pages/settings/SettingsPage"
+import { UserApprovals } from "./pages/settings/UserApprovals"
 
 function RouteError() {
   const err = useRouteError()
@@ -67,7 +68,13 @@ function DefaultState() {
   return me ? <Navigate to={`/${me.state}`} replace /> : null
 }
 
-const placeholders = ["incentives", "actions", "reports", "geographies", "facilities", "settings"]
+const placeholders = ["incentives", "actions", "reports", "users", "geographies", "facilities"]
+
+/** Settings opens on approvals for State Admins, otherwise on My account. */
+function SettingsIndex() {
+  const { data: me } = useMe()
+  return <Navigate to={isAdmin(me) ? "approvals" : "account"} replace />
+}
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
@@ -97,7 +104,15 @@ export const router = createBrowserRouter([
               { path: "*", element: <NotFoundPage /> },
             ],
           },
-          { path: "users", element: <UsersPage /> },
+          {
+            path: "settings",
+            element: <SettingsPage />,
+            children: [
+              { index: true, element: <SettingsIndex /> },
+              { path: "account", element: <AccountSettings /> },
+              { path: "approvals", element: <UserApprovals /> },
+            ],
+          },
           ...placeholders.map((p) => ({ path: p, element: <ComingSoonPage section={p} /> })),
           { path: "*", element: <NotFoundPage /> },
         ],

@@ -34,7 +34,7 @@ Open http://localhost:5180. In development Vite proxies `/api` to the API on 809
 ## Sign-in and accounts
 
 - **Registration** (`/register`): name, official email, mobile, role, state, optional district, employee ID and password. New accounts are **pending** until a State Admin approves them.
-- **Approval** (Platform Users): an active **State Admin** approves (confirming the role), rejects, deactivates or reactivates accounts in their own state. Deactivating someone signs them out immediately.
+- **Approval** (Settings → User approvals): an active **State Admin** approves (confirming the role), rejects, deactivates or reactivates accounts in their own state. Deactivating someone signs them out immediately. The list refreshes on its own, and the sidebar shows how many requests are pending.
 - **Sign-in:** email + password. Passwords are hashed with Argon2id. After 5 wrong passwords the account is locked for 15 minutes. Sign-in and registration are rate-limited per IP address. Unknown emails get the same answer as wrong passwords.
 - **Sessions:** a random token in an HttpOnly, SameSite=Lax cookie (`__Host-` prefixed and Secure over https). The database stores only the token's SHA-256 hash. Sessions end after 8 hours idle or 7 days at most.
 - **CSRF:** every state-changing request must send `X-CHIP-Request: 1`.

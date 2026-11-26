@@ -205,8 +205,18 @@ export const useLogout = () => {
   })
 }
 
-export const useAdminUsers = (status: UserStatus | "") =>
-  useQuery({ queryKey: ["admin-users", status], queryFn: ({ signal }) => api.adminUsers(status, signal) })
+// New registrations arrive from other people, so this list must not sit on
+// a stale cache: refetch on open, on tab focus and every 30 seconds.
+export const useAdminUsers = (status: UserStatus | "", enabled = true) =>
+  useQuery({
+    enabled,
+    queryKey: ["admin-users", status],
+    queryFn: ({ signal }) => api.adminUsers(status, signal),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
+  })
 
 export const useReviewUser = () => {
   const qc = useQueryClient()
