@@ -1,0 +1,80 @@
+// Command api serves the CHIP 2.0 dashboard JSON API.
+//
+// Configuration (environment):
+//
+//	API_ADDR         listen address (default 127.0.0.1:8090 — local only)
+//	ALLOWED_ORIGINS  comma-separated browser origins for CORS
+//	                 (default http://localhost:5180,http://127.0.0.1:5180)
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/httpapi"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/store"
+)
+
+func env(key, def string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return def
+}
+
+func main() {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	if err := run(log); err != nil {
+		log.Error("api stopped", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger) error {
+	data, err := fixtures.Load()
+	if err != nil {
+		return err
+	}
+	var origins []string
+	for _, o := range strings.Split(env("ALLOWED_ORIGINS", "http://localhost:5180,http://127.0.0.1:5180"), ",") {
+		if o = strings.TrimSpace(o); o != "" {
+			origins = append(origins, o)
+		}
+	}
+	srv := &http.Server{
+		Addr:              env("API_ADDR", "127.0.0.1:8090"),
+		Handler:           httpapi.New(data, store.NewMemory(), log, httpapi.Config{AllowedOrigins: origins}).Handler(),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	errc := make(chan error, 1)
+	go func() {
+		log.Info("api listening", "addr", srv.Addr, "origins", origins)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errc <- err
+		}
+		close(errc)
+	}()
+	select {
+	case err := <-errc:
+		return err
+	case <-ctx.Done():
+	}
+	log.Info("shutting down")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return srv.Shutdown(shutdownCtx)
+}

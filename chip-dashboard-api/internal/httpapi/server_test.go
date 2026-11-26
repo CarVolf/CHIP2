@@ -1,0 +1,188 @@
+package httpapi
+
+import (
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/store"
+)
+
+func newTestServer(t *testing.T) http.Handler {
+	t.Helper()
+	d, err := fixtures.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	return New(d, store.NewMemory(), log, Config{AllowedOrigins: []string{"http://localhost:5180"}}).Handler()
+}
+
+func do(t *testing.T, h http.Handler, method, path, body string) (*httptest.ResponseRecorder, map[string]any) {
+	t.Helper()
+	var rd io.Reader
+	if body != "" {
+		rd = strings.NewReader(body)
+	}
+	req := httptest.NewRequest(method, path, rd)
+	req.Header.Set("Origin", "http://localhost:5180")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec, out
+}
+
+func TestReadEndpoints(t *testing.T) {
+	h := newTestServer(t)
+	cases := []struct {
+		path   string
+		status int
+	}{
+		{"/healthz", 200},
+		{"/api/v1/meta", 200},
+		{"/api/v1/notifications", 200},
+		{"/api/v1/action-options", 200},
+		{"/api/v1/states/rajasthan/overview", 200},
+		{"/api/v1/states/rajasthan/overview?metric=imm", 200},
+		{"/api/v1/states/rajasthan/overview?metric=bogus", 400},
+		{"/api/v1/states/nowhere/overview", 404},
+		{"/api/v1/states/maharashtra/geo", 200},
+		{"/api/v1/states/rajasthan/programs/dhs", 200},
+		{"/api/v1/states/rajasthan/programs/larvae", 200},
+		{"/api/v1/states/rajasthan/programs/nope", 404},
+		{"/api/v1/states/rajasthan/programs/dhs/indicators/0", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/indicators/4", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/indicators/999", 404},
+		{"/api/v1/states/rajasthan/programs/dhs/indicators/-1", 404},
+		{"/api/v1/states/rajasthan/programs/dhs/cascades/0?stage=1&period=0", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/cascades/0?stage=0", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/cascades/0?stage=9", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/cascades/0?period=x", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=12w", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=12m", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=custom&from=2026-07-05&to=2026-08-03", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=custom&from=2026-08-05&to=2026-08-03", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=custom&from=2026-08-01&to=2026-09-01", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=custom&from=2020-01-01&to=2026-08-01", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?range=5y", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?division=Jaipur&district=Alwar", 200},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?division=Jaipur&district=Kota", 400},
+		{"/api/v1/states/rajasthan/programs/dhs/trend?district=Alwar", 400},
+		{"/api/v1/does-not-exist", 404},
+	}
+	for _, c := range cases {
+		rec, _ := do(t, h, http.MethodGet, c.path, "")
+		if rec.Code != c.status {
+			t.Errorf("GET %s = %d, want %d (%s)", c.path, rec.Code, c.status, rec.Body.String())
+		}
+	}
+}
+
+func TestTrendShape(t *testing.T) {
+	h := newTestServer(t)
+	_, body := do(t, h, http.MethodGet, "/api/v1/states/rajasthan/programs/dhs/trend?range=12m", "")
+	dates := body["dates"].([]any)
+	if len(dates) != 12 || dates[0] != "2025-09-01" || dates[11] != "2026-08-01" {
+		t.Errorf("12m dates = %v", dates)
+	}
+	series := body["series"].(map[string]any)
+	if len(series["registered"].([]any)) != 12 {
+		t.Errorf("series length wrong")
+	}
+	_, body = do(t, h, http.MethodGet, "/api/v1/states/rajasthan/programs/dhs/trend", "")
+	d := body["dates"].([]any)
+	if d[len(d)-1] != "2026-08-03" || d[0] != "2026-07-05" {
+		t.Errorf("30d dates = %v .. %v", d[0], d[len(d)-1])
+	}
+}
+
+func TestIndicatorTotals(t *testing.T) {
+	h := newTestServer(t)
+	_, body := do(t, h, http.MethodGet, "/api/v1/states/rajasthan/programs/dhs/indicators/0", "")
+	rows := body["rows"].([]any)
+	if len(rows) != 33 {
+		t.Fatalf("rows = %d", len(rows))
+	}
+	first := rows[0].(map[string]any)
+	if first["district"] != "Jaipur" || first["a"].(float64) != 40205 || first["b"].(float64) != 70645 {
+		t.Errorf("first row = %v", first)
+	}
+	_, body = do(t, h, http.MethodGet, "/api/v1/states/rajasthan/programs/dhs/indicators/4", "")
+	if body["isSexRatio"] != true || body["name"] != "Sex Ratio" {
+		t.Errorf("indicator 4 = %v %v", body["name"], body["isSexRatio"])
+	}
+}
+
+func TestCORS(t *testing.T) {
+	h := newTestServer(t)
+	rec, _ := do(t, h, http.MethodGet, "/api/v1/meta", "")
+	if rec.Header().Get("Access-Control-Allow-Origin") != "http://localhost:5180" {
+		t.Error("allowed origin not echoed")
+	}
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil)
+	req.Header.Set("Origin", "https://evil.example")
+	rec2 := httptest.NewRecorder()
+	h.ServeHTTP(rec2, req)
+	if rec2.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Error("disallowed origin was echoed")
+	}
+}
+
+const validAction = `{"program":"dhs","indicator":"Active ASHA vs assigned","geography":{"name":"Jaipur Division","level":"Division","value":"63%"},
+"initiatedOn":"2026-08-03","expectedBy":"2026-12-31","target":"80%","responsible":"Taluk CHO — Hunsur","types":["Data quality improvement"]}`
+
+func TestCreateAndListActions(t *testing.T) {
+	h := newTestServer(t)
+	rec, body := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", validAction)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
+	}
+	if id, _ := body["id"].(string); !strings.HasPrefix(id, "act_") || body["status"] != "open" {
+		t.Errorf("created = %v", body)
+	}
+	_, list := do(t, h, http.MethodGet, "/api/v1/states/rajasthan/actions", "")
+	if n := len(list["actions"].([]any)); n != 1 {
+		t.Errorf("rajasthan actions = %d", n)
+	}
+	_, other := do(t, h, http.MethodGet, "/api/v1/states/karnataka/actions", "")
+	if n := len(other["actions"].([]any)); n != 0 {
+		t.Errorf("karnataka actions = %d, want 0 (scoped by state)", n)
+	}
+}
+
+func TestCreateActionValidation(t *testing.T) {
+	h := newTestServer(t)
+	bad := map[string]string{
+		"responsible": strings.Replace(validAction, "Taluk CHO — Hunsur", "Somebody", 1),
+		"types":       strings.Replace(validAction, `["Data quality improvement"]`, `[]`, 1),
+		"otherText":   strings.Replace(validAction, `["Data quality improvement"]`, `["Other"]`, 1),
+		"expectedBy":  strings.Replace(validAction, "2026-12-31", "2026-01-01", 1),
+		"program":     strings.Replace(validAction, `"dhs"`, `"zzz"`, 1),
+	}
+	for field, body := range bad {
+		rec, out := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", body)
+		if rec.Code != http.StatusUnprocessableEntity {
+			t.Errorf("%s: status %d", field, rec.Code)
+			continue
+		}
+		if _, ok := out["fields"].(map[string]any)[field]; !ok {
+			t.Errorf("%s: missing field error in %v", field, out["fields"])
+		}
+	}
+	rec, _ := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", `{"program":"dhs","extra":1}`)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("unknown field: status %d", rec.Code)
+	}
+	big := `{"indicator":"` + strings.Repeat("a", 70000) + `"}`
+	rec, _ = do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", big)
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Errorf("big body: status %d", rec.Code)
+	}
+}

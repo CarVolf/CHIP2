@@ -1,0 +1,137 @@
+import { SidebarLeft } from "@medusajs/icons"
+import { Avatar, IconButton, Text, Tooltip, clx } from "@medusajs/ui"
+import { NavLink, useParams } from "react-router"
+import { useMeta } from "@/lib/api"
+import { ADMINISTRATION, DashboardIcon, OPERATIONS, PROGRAM_ORDER, programIcon, type Icon } from "@/lib/nav"
+
+function Item({
+  to,
+  label,
+  icon: Ico,
+  color,
+  badge,
+  collapsed,
+  end,
+}: {
+  to: string
+  label: string
+  icon: Icon
+  color?: string
+  badge?: number
+  collapsed: boolean
+  end?: boolean
+}) {
+  const link = (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        clx(
+          "relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus",
+          collapsed && "justify-center px-0",
+          isActive ? "bg-chip-primary-50 text-chip-primary font-medium" : "text-ui-fg-base hover:bg-ui-bg-base-hover",
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && <span aria-hidden className="bg-chip-primary absolute -left-2.5 bottom-2 top-2 w-[3px] rounded-r" />}
+          <Ico className="shrink-0" style={{ color: isActive ? "var(--chip-primary)" : color }} />
+          {!collapsed && <span className="truncate">{label}</span>}
+          {!collapsed && badge ? (
+            <span className="tabular text-chip-error ml-auto rounded-full px-1.5 text-[11px] font-medium" style={{ background: "color-mix(in srgb, var(--chip-error) 12%, transparent)" }}>
+              {badge}
+            </span>
+          ) : null}
+        </>
+      )}
+    </NavLink>
+  )
+  return collapsed ? (
+    <Tooltip content={label} side="right">
+      {link}
+    </Tooltip>
+  ) : (
+    link
+  )
+}
+
+function Section({ label, collapsed }: { label: string; collapsed: boolean }) {
+  return collapsed ? (
+    <div className="bg-ui-border-base mx-2 my-3 h-px" />
+  ) : (
+    <Text size="xsmall" weight="plus" className="text-ui-fg-muted mb-1 mt-4 px-2.5 uppercase tracking-wider">
+      {label}
+    </Text>
+  )
+}
+
+export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { state = "rajasthan" } = useParams()
+  const { data: meta } = useMeta()
+  const st = meta?.states.find((s) => s.key === state)
+  const programs = PROGRAM_ORDER.map((k) => meta?.programs.find((p) => p.key === k)).filter((p) => !!p)
+
+  return (
+    <aside
+      className={clx(
+        "bg-ui-bg-base border-ui-border-base sticky top-0 flex h-screen shrink-0 flex-col border-r transition-[width] duration-200",
+        collapsed ? "w-[64px]" : "w-[232px]",
+      )}
+      aria-label="Main navigation"
+    >
+      <div className={clx("flex h-16 items-center gap-2.5 px-3", collapsed && "justify-center")}>
+        {!collapsed && (
+          <>
+            <div className="bg-chip-primary-50 text-chip-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                <path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 7.8a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <Text weight="plus" className="truncate text-[15px] leading-tight">
+                {st?.appName ?? "CHIP 2.0"}
+              </Text>
+              <Text size="xsmall" className="text-ui-fg-muted truncate uppercase tracking-wide">
+                Govt. of {st?.name ?? "…"}
+              </Text>
+            </div>
+          </>
+        )}
+        <IconButton size="small" variant="transparent" onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          <SidebarLeft />
+        </IconButton>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+        <Item to={`/${state}`} end label="Dashboard" icon={DashboardIcon} collapsed={collapsed} />
+        <Section label="Programs" collapsed={collapsed} />
+        {programs.map((p) => (
+          <Item key={p.key} to={`/${state}/programs/${p.key}`} label={p.name} icon={programIcon(p.key)} color={p.color} collapsed={collapsed} />
+        ))}
+        <Section label="Operations" collapsed={collapsed} />
+        {OPERATIONS.map((n) => (
+          <Item key={n.key} to={`/${state}/${n.key}`} label={n.label} icon={n.icon} badge={n.badge} collapsed={collapsed} />
+        ))}
+        <Section label="Administration" collapsed={collapsed} />
+        {ADMINISTRATION.map((n) => (
+          <Item key={n.key} to={`/${state}/${n.key}`} label={n.label} icon={n.icon} collapsed={collapsed} />
+        ))}
+      </nav>
+
+      <div className={clx("border-ui-border-base flex items-center gap-2.5 border-t px-3 py-3", collapsed && "justify-center")}>
+        <Avatar fallback="SK" size="small" />
+        {!collapsed && (
+          <div className="min-w-0">
+            <Text size="small" weight="plus" className="truncate">
+              Sufiyan Saifi
+            </Text>
+            <Text size="xsmall" className="text-ui-fg-muted truncate">
+              State Nodal Officer
+            </Text>
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+}
