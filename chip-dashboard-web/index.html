@@ -3,14 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>CHIP 2.0 Dashboard</title>
     <script>
-      // Apply the saved theme before first paint to avoid a light flash.
+      // Light is the default. Dark mode only applies when the user has chosen
+      // it with the toggle (saved per browser); applied before first paint.
       try {
-        var t = localStorage.getItem("chip-theme");
-        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        if (localStorage.getItem("chip-theme-choice") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="color-scheme"]').content = "dark";
+        }
       } catch (e) {}
     </script>
   </head>

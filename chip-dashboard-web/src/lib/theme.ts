@@ -1,24 +1,35 @@
 import { useCallback, useEffect, useState } from "react"
 
 type Theme = "light" | "dark"
-const KEY = "chip-theme"
+// Only an explicit choice from the toggle is stored. (The old "chip-theme"
+// key was also written automatically from the OS setting, so it's ignored.)
+// Keep in sync with the inline script in index.html.
+const KEY = "chip-theme-choice"
 
 const readTheme = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light")
 
-/** Light/dark mode, persisted per browser. index.html applies it before paint. */
+const apply = (theme: Theme) => {
+  document.documentElement.classList.toggle("dark", theme === "dark")
+  document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.setAttribute("content", theme)
+}
+
+/** Light by default; dark only when the user picks it. index.html applies it before paint. */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(readTheme)
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-    try {
-      localStorage.setItem(KEY, theme)
-    } catch {
-      // storage unavailable (private mode): theme still works for this session
-    }
-  }, [theme])
+  useEffect(() => apply(theme), [theme])
 
-  const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), [])
+  const toggle = useCallback(() => {
+    setTheme((t) => {
+      const next: Theme = t === "dark" ? "light" : "dark"
+      try {
+        localStorage.setItem(KEY, next)
+      } catch {
+        // storage unavailable (private mode): the choice lasts for this visit only
+      }
+      return next
+    })
+  }, [])
   return { theme, toggle }
 }
 
