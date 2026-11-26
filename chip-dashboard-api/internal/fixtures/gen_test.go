@@ -149,3 +149,28 @@ func TestColorsAreHex(t *testing.T) {
 		check(x.Name, x.Color)
 	}
 }
+
+// Every district the dashboard reports on must have a shape on the map,
+// except Palghar (carved out of Thane in 2014, after the 2011 boundaries).
+func TestBoundariesCoverReportedDistricts(t *testing.T) {
+	d, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range d.StateList {
+		raw, _ := Boundaries(key)
+		var b boundaryFile
+		if err := json.Unmarshal(raw, &b); err != nil {
+			t.Fatal(err)
+		}
+		have := map[string]bool{}
+		for _, x := range b.Districts {
+			have[x.Name] = true
+		}
+		for _, dist := range BuildGeo(d.States[key]).AllDistricts() {
+			if !have[dist.Name] && dist.Name != "Palghar" {
+				t.Errorf("%s: no boundary for district %q", key, dist.Name)
+			}
+		}
+	}
+}

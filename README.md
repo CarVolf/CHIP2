@@ -33,14 +33,20 @@ Open http://localhost:5180. In development Vite proxies `/api` to the API on 809
 npm --prefix chip-dashboard-web run build
 ```
 
+## Map data
+
+District maps use **Census 2011 district boundaries from the [DataMeet India community](https://github.com/datameet/maps)**, licensed under [CC BY 2.5 India](https://creativecommons.org/licenses/by/2.5/in/). The credit is shown under every map. `chip-dashboard-api/tools/boundaries/build.py` turns the DataMeet shapefile into the simplified per-state files in `internal/fixtures/data/boundaries/` (stdlib Python only; see the script header).
+
+Because they are 2011 boundaries, Palghar (formed in 2014) appears as part of Thane, and Mumbai City and Mumbai Suburban are drawn together as Mumbai. Districts with no figures show as "No data".
+
 ## Status — Milestone 1
 
 Done:
 
 - App shell: sidebar (collapsible), top bar with state switcher (Rajasthan, Karnataka, Maharashtra), financial year, notifications, light/dark mode and export menu.
-- **State Health Overview**: programme status, quick actions, KPIs, district performance by ANC4+ / immunization / NCD, insights, registrations, NCD yield, attention queue, coverage trend, recent activity.
+- **State Health Overview**: programme status, quick actions, KPIs, district performance map by ANC4+ / immunization / NCD, insights, registrations, NCD yield, attention queue, coverage trend, recent activity.
 - **Programme dashboards** for all 8 programmes:
-  - Program View: indicator rail, stat cards, district table (paginated, CSV download), status tiles.
+  - Program View: indicator rail, stat cards, district map and district table (paginated, CSV download).
   - Cascade View: summary tiles and funnel, with previous-period and other-cascade comparison.
   - Trend View: up to 3 indicators (with Death shown on its own), 30 days / 12 weeks / 12 months / custom range, geography filter, full screen, CSV download.
   - Critical Alerts: alert groups, drill-down by division, district, taluk and PHC with search, and an **Initiate action** form that saves to the API.
@@ -50,7 +56,6 @@ The API serves sample data ported from the prototype. Golden tests check the Go 
 
 Not yet:
 
-- District maps: tiles stand in for the choropleth until public district boundaries are added.
 - Other modules (Incentives, Action Tracker, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
 - No authentication, and actions are kept in memory, so they are lost when the API restarts. Both are required before this runs anywhere but a developer machine.
 - PNG/PDF export, global search and quick actions show a "coming soon" toast.

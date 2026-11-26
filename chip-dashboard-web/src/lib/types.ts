@@ -132,3 +132,13 @@ export type ActionInput = {
   otherText: string
 }
 export type Action = ActionInput & { id: string; state: string; status: string; createdAt: string }
+
+export type Boundaries = {
+  state: string
+  vintage: string
+  attribution: string
+  license: string
+  source: string
+  /** Rings are [lon, lat] pairs (WGS84). A district may have several rings (islands, enclaves). */
+  districts: { name: string; census: string[]; rings: [number, number][][] }[]
+}
