@@ -44,6 +44,25 @@ func run() error {
 	if err := fs.Parse(os.Args[2:]); err != nil {
 		return err
 	}
+	// Ask for anything not given as a flag (interactive use).
+	in := bufio.NewReader(os.Stdin)
+	ask := func(v *string, label string) error {
+		if *v != "" || !term.IsTerminal(int(os.Stdin.Fd())) {
+			return nil
+		}
+		fmt.Fprintf(os.Stderr, "%s: ", label)
+		line, err := in.ReadString('\n')
+		*v = strings.TrimSpace(line)
+		return err
+	}
+	for _, q := range []struct {
+		v     *string
+		label string
+	}{{email, "Email"}, {name, "Full name"}, {mobile, "Mobile (10 digits)"}, {emp, "Employee ID"}} {
+		if err := ask(q.v, q.label); err != nil {
+			return err
+		}
+	}
 	if err := config.LoadDotEnv(".env.local"); err != nil {
 		return err
 	}
