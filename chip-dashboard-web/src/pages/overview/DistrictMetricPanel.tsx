@@ -1,4 +1,5 @@
-import { Text, Tooltip } from "@medusajs/ui"
+import { Text } from "@medusajs/ui"
+import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
 import { Card, CardHeader, Segmented } from "@/components/ui"
 import type { MetricKey, Overview } from "@/lib/types"
 
@@ -11,12 +12,8 @@ const METRIC_TABS: { value: MetricKey; label: string }[] = [
   { value: "ncd", label: "NCD" },
 ]
 
-/**
- * District performance for the selected metric. Until public district
- * boundaries are added, districts are shown as a tile grid coloured on the
- * same scale the prototype's choropleth map uses.
- */
-export function DistrictMetricPanel({ metric, onMetric }: { metric: Overview["metric"]; onMetric: (m: MetricKey) => void }) {
+/** District performance for the selected metric: choropleth + ranked lists. */
+export function DistrictMetricPanel({ state, metric, onMetric }: { state: string; metric: Overview["metric"]; onMetric: (m: MetricKey) => void }) {
   const { low, high } = metric
   const q = (v: number) => Math.max(0, Math.min(0.999, (v - low) / (high - low)))
   const sorted = [...metric.districts].sort((a, b) => a.value - b.value)
@@ -31,35 +28,25 @@ export function DistrictMetricPanel({ metric, onMetric }: { metric: Overview["me
         actions={<Segmented label="Metric" size="small" options={METRIC_TABS} value={metric.key} onChange={onMetric} />}
       />
       <div className="grid grid-cols-1 gap-6 px-5 pb-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1.5" aria-label={`${metric.label} by district`}>
-            {metric.districts.map((d) => {
-              const fill = SCALE[Math.floor(q(d.value) * SCALE.length)]!
-              const dark = q(d.value) >= 0.6
-              return (
-                <Tooltip key={d.name} content={`${d.name}: ${d.value.toFixed(1)}%`}>
-                  <li
-                    tabIndex={0}
-                    className="flex h-12 flex-col justify-center rounded-lg px-2 outline-none focus-visible:shadow-borders-interactive-with-focus"
-                    style={{ background: fill, color: dark ? "#fff" : "#1d2b45" }}
-                  >
-                    <span className="truncate text-[11px] font-medium leading-tight">{d.name}</span>
-                    <span className="tabular text-[11px] opacity-80">{d.value.toFixed(1)}%</span>
-                  </li>
-                </Tooltip>
-              )
-            })}
-          </ul>
-          <div className="mt-3 flex items-center gap-2" aria-hidden>
-            <Text size="xsmall" className="text-ui-fg-muted tabular">
-              {low}%
-            </Text>
-            <div className="h-1.5 w-40 rounded-full" style={{ background: `linear-gradient(90deg, ${SCALE.join(",")})` }} />
-            <Text size="xsmall" className="text-ui-fg-muted tabular">
-              {high}%
-            </Text>
-          </div>
-        </div>
+        <DistrictMap
+          state={state}
+          label={`${metric.label} by district`}
+          maxHeight={420}
+          styles={Object.fromEntries(
+            metric.districts.map((d): [string, DistrictStyle] => [d.name, { fill: SCALE[Math.floor(q(d.value) * SCALE.length)]!, label: `${metric.label}: ${d.value.toFixed(1)}%` }]),
+          )}
+          legend={
+            <div className="flex items-center gap-2" aria-hidden>
+              <Text size="xsmall" className="text-ui-fg-muted tabular">
+                {low}%
+              </Text>
+              <div className="h-1.5 w-40 rounded-full" style={{ background: `linear-gradient(90deg, ${SCALE.join(",")})` }} />
+              <Text size="xsmall" className="text-ui-fg-muted tabular">
+                {high}%
+              </Text>
+            </div>
+          }
+        />
         <div className="flex flex-col gap-5">
           <RankList title="Needs intervention" items={bottom} color="var(--chip-error)" low={low} high={high} />
           <RankList title="Top performing" items={top} color="var(--chip-success)" low={low} high={high} />

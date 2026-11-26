@@ -72,7 +72,7 @@ export function OverviewPage() {
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <DistrictMetricPanel metric={data.metric} onMetric={setMetric} />
+          <DistrictMetricPanel state={state} metric={data.metric} onMetric={setMetric} />
         </div>
         <InsightsCard data={data} />
       </div>

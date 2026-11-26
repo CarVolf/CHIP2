@@ -236,6 +236,9 @@ func Load() (*Data, error) {
 	if err := d.resolveColors(); err != nil {
 		return nil, err
 	}
+	if err := d.checkBoundaries(); err != nil {
+		return nil, err
+	}
 	return &d, nil
 }
 

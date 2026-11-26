@@ -117,6 +117,20 @@ func (s *Server) handleGeo(w http.ResponseWriter, _ *http.Request, sc stateCtx) 
 	writeJSON(w, http.StatusOK, map[string]any{"state": sc.state.Name, "divisions": sc.geo.Divisions, "trendFilters": sc.state.GeoTrend})
 }
 
+// handleBoundaries serves the state's district polygons (lon/lat rings).
+// The data is static, so let browsers cache it.
+func (s *Server) handleBoundaries(w http.ResponseWriter, _ *http.Request, sc stateCtx) {
+	raw, err := fixtures.Boundaries(sc.key)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "no_boundaries", "no boundary data for this state")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(raw)
+}
+
 // ---------------------------------------------------------------------------
 // Program
 // ---------------------------------------------------------------------------

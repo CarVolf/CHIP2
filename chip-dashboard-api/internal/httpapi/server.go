@@ -49,6 +49,7 @@ func (s *Server) routes() {
 
 	r.HandleFunc("GET /api/v1/states/{state}/overview", s.withState(s.handleOverview))
 	r.HandleFunc("GET /api/v1/states/{state}/geo", s.withState(s.handleGeo))
+	r.HandleFunc("GET /api/v1/states/{state}/boundaries", s.withState(s.handleBoundaries))
 	r.HandleFunc("GET /api/v1/states/{state}/actions", s.withState(s.handleListActions))
 	r.HandleFunc("POST /api/v1/states/{state}/actions", s.withState(s.handleCreateAction))
 

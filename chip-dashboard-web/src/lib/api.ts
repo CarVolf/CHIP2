@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   Action,
+  Boundaries,
   ActionInput,
   ActionOptions,
   CascadeBreakdown,
@@ -65,6 +66,7 @@ export const api = {
   overview: (state: string, metric: MetricKey, signal?: AbortSignal) =>
     request<Overview>(`/api/v1/states/${enc(state)}/overview${qs({ metric })}`, { signal }),
   geo: (state: string, signal?: AbortSignal) => request<Geo>(`/api/v1/states/${enc(state)}/geo`, { signal }),
+  boundaries: (state: string, signal?: AbortSignal) => request<Boundaries>(`/api/v1/states/${enc(state)}/boundaries`, { signal }),
   program: (state: string, program: string, signal?: AbortSignal) =>
     request<Program>(`/api/v1/states/${enc(state)}/programs/${enc(program)}`, { signal }),
   indicator: (state: string, program: string, index: number, signal?: AbortSignal) =>
@@ -101,6 +103,9 @@ export const useOverview = (state: string, metric: MetricKey) =>
 
 export const useGeo = (state: string) =>
   useQuery({ queryKey: ["geo", state], queryFn: ({ signal }) => api.geo(state, signal), ...STATIC })
+
+export const useBoundaries = (state: string) =>
+  useQuery({ queryKey: ["boundaries", state], queryFn: ({ signal }) => api.boundaries(state, signal), staleTime: Infinity, gcTime: 30 * 60_000 })
 
 export const useProgram = (state: string, program: string) =>
   useQuery({ queryKey: ["program", state, program], queryFn: ({ signal }) => api.program(state, program, signal), ...STATIC })

@@ -2,6 +2,7 @@ import { ArrowDownTray, ChevronDown, ChevronLeftMini, ChevronRightMini, MapPin, 
 import { Button, IconButton, Table, Text, Tooltip, clx, toast } from "@medusajs/ui"
 import { useState } from "react"
 import { useNavigate } from "react-router"
+import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
 import { Card, ErrorState, ProgressBar, Segmented, SkeletonBlock, STATUS_COLORS, StatusTag, tint } from "@/components/ui"
 import { useIndicator } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
@@ -16,7 +17,7 @@ export function ProgramViewTab() {
   const { state, program } = useProgramCtx()
   const [openGroup, setOpenGroup] = useState(0)
   const [index, setIndex] = useState(0)
-  const [view, setView] = useState<"map" | "table">("table")
+  const [view, setView] = useState<"map" | "table">("map")
   const { data, error, refetch, isPending, isPlaceholderData } = useIndicator(state, program.key, index)
   const total = program.indicatorGroups.reduce((n, g) => n + g.items.length, 0)
 
@@ -113,7 +114,7 @@ export function ProgramViewTab() {
             ) : view === "table" ? (
               <IndicatorTable data={data} program={program} />
             ) : (
-              <DistrictTiles data={data} />
+              <IndicatorMap state={state} data={data} />
             )}
           </div>
         </Card>
@@ -251,29 +252,31 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
   )
 }
 
-/** Map placeholder until district boundaries are added: status-coloured tiles. */
-function DistrictTiles({ data }: { data: IndicatorData }) {
+/** District choropleth coloured by status (prototype: pvMapDistricts). */
+function IndicatorMap({ state, data }: { state: string; data: IndicatorData }) {
+  const styles: Record<string, DistrictStyle> = {}
+  for (const r of data.rows)
+    styles[r.district] = {
+      fill: tint(STATUS_COLORS[r.status], 42),
+      label: `${data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct)} · ${STATUS_LABEL[r.status]}`,
+    }
   return (
     <div className="px-5 pb-5">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
-        {data.rows.map((r) => (
-          <li key={r.district} className="rounded-lg border px-3 py-2" style={{ background: tint(STATUS_COLORS[r.status], 14), borderColor: tint(STATUS_COLORS[r.status], 30, "transparent") }}>
-            <div className="truncate text-[12px] font-medium">{r.district}</div>
-            <div className="tabular text-ui-fg-subtle text-[11px]">{data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct)}</div>
-          </li>
-        ))}
-      </ul>
-      <div className="text-ui-fg-subtle mt-4 flex items-center justify-center gap-4 text-xs">
-        {(["better", "average", "low"] as const).map((s) => (
-          <span key={s} className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm" style={{ background: tint(STATUS_COLORS[s], 42) }} />
-            {STATUS_LABEL[s]}
-          </span>
-        ))}
-      </div>
-      <Text size="xsmall" className="text-ui-fg-muted mt-3 text-center">
-        District map will appear here once boundary data is added.
-      </Text>
+      <DistrictMap
+        state={state}
+        styles={styles}
+        label={`${data.name} by district`}
+        legend={
+          <div className="text-ui-fg-subtle flex items-center gap-4 text-xs">
+            {(["better", "average", "low"] as const).map((s) => (
+              <span key={s} className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm" style={{ background: tint(STATUS_COLORS[s], 42) }} />
+                {STATUS_LABEL[s]}
+              </span>
+            ))}
+          </div>
+        }
+      />
     </div>
   )
 }
