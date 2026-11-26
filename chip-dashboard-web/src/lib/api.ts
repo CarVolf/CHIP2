@@ -1,6 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   Action,
+  AuthOptions,
+  Registration,
+  User,
+  UserStatus,
   Boundaries,
   ActionInput,
   ActionOptions,
@@ -35,7 +39,14 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit & { signal?: AbortSignal }): Promise<T> {
   const res = await fetch(BASE + path, {
     ...init,
-    headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers },
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      // Required by the API on state-changing requests (CSRF protection).
+      "X-CHIP-Request": "1",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   })
   const text = await res.text()
   let body: unknown = undefined
@@ -80,6 +91,25 @@ export const api = {
     ),
   createAction: (state: string, input: ActionInput) =>
     request<Action>(`/api/v1/states/${enc(state)}/actions`, { method: "POST", body: JSON.stringify(input) }),
+
+  // Auth
+  me: async (signal?: AbortSignal): Promise<User | null> => {
+    try {
+      return (await request<{ user: User }>("/api/v1/auth/me", { signal })).user
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return null
+      throw e
+    }
+  },
+  authOptions: (signal?: AbortSignal) => request<AuthOptions>("/api/v1/auth/options", { signal }),
+  login: (email: string, password: string) =>
+    request<{ user: User }>("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  register: (r: Registration) => request<{ status: string; message: string }>("/api/v1/auth/register", { method: "POST", body: JSON.stringify(r) }),
+  logout: () => request<void>("/api/v1/auth/logout", { method: "POST" }),
+  adminUsers: (status: UserStatus | "", signal?: AbortSignal) =>
+    request<{ users: User[] }>(`/api/v1/admin/users${qs({ status })}`, { signal }),
+  reviewUser: (id: number, status: UserStatus, role?: string) =>
+    request<{ user: User }>(`/api/v1/admin/users/${id}/review`, { method: "POST", body: JSON.stringify({ status, role: role ?? "" }) }),
 }
 
 // ---------------------------------------------------------------------------
@@ -136,5 +166,52 @@ export const useCreateAction = (state: string) => {
   return useMutation({
     mutationFn: (input: ActionInput) => api.createAction(state, input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["actions", state] }),
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Auth hooks
+// ---------------------------------------------------------------------------
+
+/** The signed-in user, or null when signed out. */
+export const useMe = () =>
+  useQuery({ queryKey: ["me"], queryFn: ({ signal }) => api.me(signal), staleTime: 5 * 60_000, retry: 1 })
+
+export const useAuthOptions = () =>
+  useQuery({ queryKey: ["auth-options"], queryFn: ({ signal }) => api.authOptions(signal), staleTime: Infinity })
+
+export const useLogin = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) => api.login(email, password),
+    onSuccess: ({ user }) => {
+      // Start from a clean cache so nothing from a previous session leaks.
+      qc.clear()
+      qc.setQueryData(["me"], user)
+    },
+  })
+}
+
+export const useRegister = () => useMutation({ mutationFn: (r: Registration) => api.register(r) })
+
+export const useLogout = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.logout(),
+    onSettled: () => {
+      qc.clear()
+      qc.setQueryData(["me"], null)
+    },
+  })
+}
+
+export const useAdminUsers = (status: UserStatus | "") =>
+  useQuery({ queryKey: ["admin-users", status], queryFn: ({ signal }) => api.adminUsers(status, signal) })
+
+export const useReviewUser = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status, role }: { id: number; status: UserStatus; role?: string }) => api.reviewUser(id, status, role),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-users"] }),
   })
 }

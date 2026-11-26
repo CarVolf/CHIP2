@@ -31,7 +31,13 @@ type Action struct {
 	Types       []string  `json:"types"`
 	OtherText   string    `json:"otherText,omitempty"`
 	Status      string    `json:"status"`
+	CreatedBy   Creator   `json:"createdBy"`
 	CreatedAt   time.Time `json:"createdAt"`
+}
+
+type Creator struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
 }
 
 type Store interface {

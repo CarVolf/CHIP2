@@ -1,6 +1,6 @@
 import "./index.css"
 import { Toaster, TooltipProvider } from "@medusajs/ui"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { RouterProvider } from "react-router"
@@ -8,7 +8,19 @@ import { FiscalYearProvider } from "./components/layout/fiscal-year"
 import { ApiError } from "./lib/api"
 import { router } from "./router"
 
-const queryClient = new QueryClient({
+// A 401 from any request means the session ended (idle timeout, sign-out
+// elsewhere, deactivation): mark the user signed out so the router sends
+// them to /login and back here afterwards.
+const onAuthError = (err: unknown) => {
+  if (err instanceof ApiError && err.status === 401 && queryClient.getQueryData(["me"])) {
+    queryClient.clear()
+    queryClient.setQueryData(["me"], null)
+  }
+}
+
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onAuthError }),
+  mutationCache: new MutationCache({ onError: onAuthError }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

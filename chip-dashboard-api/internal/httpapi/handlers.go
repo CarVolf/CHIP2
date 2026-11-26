@@ -32,9 +32,14 @@ type programInfo struct {
 	Color string `json:"color"`
 }
 
-func (s *Server) handleMeta(w http.ResponseWriter, _ *http.Request) {
-	states := make([]stateInfo, 0, len(s.data.StateList))
+func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
+	// Users only have access to their own state.
+	u := currentUser(r)
+	states := make([]stateInfo, 0, 1)
 	for _, k := range s.data.StateList {
+		if k != u.State {
+			continue
+		}
 		st := s.data.States[k]
 		states = append(states, stateInfo{k, st.Name, st.Short, st.AppName, len(s.geo[k].AllDistricts())})
 	}
@@ -44,7 +49,7 @@ func (s *Server) handleMeta(w http.ResponseWriter, _ *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"states":       states,
-		"defaultState": "rajasthan",
+		"defaultState": u.State,
 		"programs":     programs,
 		"asOf":         fixtures.AsOf.Format(time.DateOnly),
 	})
@@ -605,6 +610,7 @@ func (s *Server) handleCreateAction(w http.ResponseWriter, r *http.Request, sc s
 		Geography:   store.Geography{Name: strings.TrimSpace(req.Geography.Name), Level: req.Geography.Level, Value: strings.TrimSpace(req.Geography.Value)},
 		InitiatedOn: req.InitiatedOn, ExpectedBy: req.ExpectedBy, Target: strings.TrimSpace(req.Target),
 		Responsible: req.Responsible, Types: req.Types, OtherText: strings.TrimSpace(req.OtherText),
+		CreatedBy: store.Creator{ID: currentUser(r).ID, Name: currentUser(r).Name},
 	})
 	if err != nil {
 		if _, full := err.(store.ErrFull); full {

@@ -142,3 +142,34 @@ export type Boundaries = {
   /** Rings are [lon, lat] pairs (WGS84). A district may have several rings (islands, enclaves). */
   districts: { name: string; census: string[]; rings: [number, number][][] }[]
 }
+
+export type UserStatus = "pending" | "active" | "inactive" | "rejected"
+export type User = {
+  id: number
+  email: string
+  name: string
+  mobile: string
+  role: string
+  state: string
+  district: string
+  employeeId: string
+  status: UserStatus
+  createdAt: string
+  lastLoginAt?: string
+}
+export type AuthOptions = {
+  roles: string[]
+  states: { key: string; name: string; districts: string[] }[]
+  passwordMinLength: number
+  passwordMaxLength: number
+}
+export type Registration = {
+  name: string
+  email: string
+  password: string
+  mobile: string
+  role: string
+  state: string
+  district: string
+  employeeId: string
+}

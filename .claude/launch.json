@@ -2,6 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "db",
+      "runtimeExecutable": "/Users/sufiyan/.local/postgres/bin/postgres",
+      "runtimeArgs": ["-D", "/Users/sufiyan/.local/share/chip-pg"],
+      "port": 5434,
+      "autoPort": false
+    },
+    {
       "name": "api",
       "runtimeExecutable": "/Users/sufiyan/.local/go/bin/go",
       "runtimeArgs": ["-C", "chip-dashboard-api", "run", "./cmd/api"],
