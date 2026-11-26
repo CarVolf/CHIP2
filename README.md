@@ -41,7 +41,7 @@ Done:
 - **State Health Overview**: programme status, quick actions, KPIs, district performance by ANC4+ / immunization / NCD, insights, registrations, NCD yield, attention queue, coverage trend, recent activity.
 - **Programme dashboards** for all 8 programmes:
   - Program View: indicator rail, stat cards, district table (paginated, CSV download), status tiles.
-  - Cascade View: funnel, previous-period and other-cascade comparison, drop-off by district with block breakdown, filters, sort and CSV export. Clicking a stage shows its drop-off in the table.
+  - Cascade View: summary tiles and funnel, with previous-period and other-cascade comparison.
   - Trend View: up to 3 indicators (with Death shown on its own), 30 days / 12 weeks / 12 months / custom range, geography filter, full screen, CSV download.
   - Critical Alerts: alert groups, drill-down by division, district, taluk and PHC with search, and an **Initiate action** form that saves to the API.
   - Analytics: placeholder, as in the prototype.
