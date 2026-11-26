@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "chip-dashboard-api": {
+      "root": "chip-dashboard-api",
+      "runtime": "go",
+      "entrypoint": "cmd/api/main.go"
+    },
+    "chip-dashboard-web": {
+      "root": "chip-dashboard-web",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "chip-dashboard-api" } },
+    { "source": "/(.*)", "destination": { "service": "chip-dashboard-web" } }
+  ]
+}

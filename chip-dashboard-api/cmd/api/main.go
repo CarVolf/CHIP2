@@ -2,8 +2,11 @@
 //
 // Configuration (environment):
 //
+//	PORT             set by hosting platforms such as Vercel; when present the
+//	                 API listens on :$PORT (all interfaces) and API_ADDR is ignored
 //	API_ADDR         listen address (default 127.0.0.1:8090 — local only)
-//	ALLOWED_ORIGINS  comma-separated browser origins for CORS
+//	ALLOWED_ORIGINS  comma-separated browser origins for CORS (only needed
+//	                 when the web app is served from a different origin)
 //	                 (default http://localhost:5180,http://127.0.0.1:5180)
 package main
 
@@ -49,8 +52,12 @@ func run(log *slog.Logger) error {
 			origins = append(origins, o)
 		}
 	}
+	addr := env("API_ADDR", "127.0.0.1:8090")
+	if port := env("PORT", ""); port != "" {
+		addr = ":" + port
+	}
 	srv := &http.Server{
-		Addr:              env("API_ADDR", "127.0.0.1:8090"),
+		Addr:              addr,
 		Handler:           httpapi.New(data, store.NewMemory(), log, httpapi.Config{AllowedOrigins: origins}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,

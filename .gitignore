@@ -28,3 +28,6 @@ npm-debug.log*
 /chip-dashboard-api/bin/
 *.test
 *.out
+
+# Vercel CLI local state
+.vercel/
