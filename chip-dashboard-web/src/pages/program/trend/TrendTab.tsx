@@ -100,8 +100,8 @@ export function TrendTab() {
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-wrap items-end gap-2 px-4 py-3">
+    <div className="flex flex-col gap-3">
+      <Card className="flex flex-wrap items-end gap-2 px-3 py-3">
         <div className="px-1">
           <Text size="xsmall" className="text-ui-fg-muted uppercase tracking-wide">
             State
@@ -120,7 +120,7 @@ export function TrendTab() {
                 <button
                   type="button"
                   className={clx(
-                    "flex min-w-[150px] flex-1 flex-col rounded-lg border px-2.5 py-1.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus",
+                    "flex min-w-[150px] flex-1 flex-col rounded-md border px-2.5 py-1.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus",
                     locked || opts.length === 0 ? "bg-ui-bg-subtle border-ui-border-base cursor-not-allowed" : "bg-ui-bg-base border-ui-border-base hover:border-ui-border-strong",
                   )}
                   title={locked ? "Select a parent level first" : `Change ${l.label.toLowerCase()}`}
@@ -161,11 +161,11 @@ export function TrendTab() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Card className="self-start px-3 pb-3 pt-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <Card className="self-start px-3 pb-3 pt-3">
           <div className="mb-3 flex items-center justify-between px-1">
             <Text weight="plus">Graph indicators</Text>
-            <span className={clx("tabular rounded-full px-2 py-0.5 text-[11px] font-medium", slots.length >= CAP ? "bg-ui-bg-highlight text-ui-fg-interactive" : "bg-ui-bg-component text-ui-fg-subtle")}>
+            <span className={clx("tabular rounded-md px-2 py-0.5 text-[11px] font-medium", slots.length >= CAP ? "bg-ui-bg-highlight text-ui-fg-interactive" : "bg-ui-bg-component text-ui-fg-subtle")}>
               {slots.length} of {CAP} selected
             </span>
           </div>
@@ -203,7 +203,7 @@ export function TrendTab() {
           </ul>
         </Card>
 
-        <Card className={clx("min-w-0 px-4 pb-4 pt-3", fullscreen && "fixed inset-4 z-50 shadow-elevation-modal")}>
+        <Card className={clx("min-w-0 px-3 pb-3 pt-3", fullscreen && "fixed inset-4 z-50 shadow-elevation-modal")}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Segmented label="Time range" size="small" options={RANGES.filter((r) => r.value !== "custom")} value={range === "custom" ? ("" as TrendRange) : range} onChange={setRange} />
@@ -323,7 +323,7 @@ function CustomRange({ asOf, value, active, onApply }: { asOf: string; value: { 
           {active ? `${formatLongDate(value.from)} – ${formatLongDate(value.to)}` : "Custom"}
         </Button>
       </Popover.Trigger>
-      <Popover.Content align="start" className="w-[340px] p-4">
+      <Popover.Content align="start" className="w-[340px] p-3">
         <Text size="small" weight="plus">
           Custom range
         </Text>

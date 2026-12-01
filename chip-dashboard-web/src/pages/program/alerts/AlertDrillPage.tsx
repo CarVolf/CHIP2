@@ -80,7 +80,7 @@ export function AlertDrillPage() {
 
   return (
     <Card>
-      <div className="px-5 pb-3 pt-4">
+      <div className="px-3 pb-3 pt-3">
         <Link to=".." relative="path" className="text-ui-fg-interactive inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
           <ChevronLeftMini /> Back to alerts
         </Link>
@@ -89,7 +89,7 @@ export function AlertDrillPage() {
             <Text weight="plus" className="text-[18px]">
               {alert.name}
             </Text>
-            <span className="tabular rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: tint("var(--tag-red-icon)", 11, "transparent"), color: "var(--tag-red-icon)" }}>
+            <span className="tabular rounded-md px-2 py-0.5 text-xs font-semibold" style={{ background: tint("var(--tag-red-icon)", 11, "transparent"), color: "var(--tag-red-icon)" }}>
               {alert.value}
             </span>
           </div>
@@ -102,7 +102,7 @@ export function AlertDrillPage() {
         </Text>
       </div>
 
-      <div className="border-ui-border-base flex flex-wrap items-end justify-between gap-3 border-t px-5 py-3">
+      <div className="border-ui-border-base flex flex-wrap items-end justify-between gap-3 border-t px-3 py-3">
         <div>
           <Text weight="plus">Geographic distribution</Text>
           <Text size="xsmall" className="text-ui-fg-muted">
@@ -141,7 +141,7 @@ export function AlertDrillPage() {
       {geo.error ? (
         <ErrorState error={geo.error} onRetry={() => geo.refetch()} />
       ) : !geo.data ? (
-        <SkeletonBlock className="mx-5 mb-5 h-80" />
+        <SkeletonBlock className="mx-3 mb-5 h-80" />
       ) : (
         <div className="border-ui-border-base grid grid-cols-1 border-t md:grid-cols-2 xl:grid-cols-4">
           {COLS.map((c, ci) => {
@@ -149,7 +149,7 @@ export function AlertDrillPage() {
             const selectedId = sel[c.key]
             return (
               <section key={c.key} aria-label={c.label} className="border-ui-border-base flex min-h-[320px] flex-col border-b md:border-r">
-                <h3 className="px-4 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider" style={{ color: c.color }}>
+                <h3 className="px-3 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider" style={{ color: c.color }}>
                   {c.label}
                 </h3>
                 <div className="flex max-h-[420px] flex-col gap-2 overflow-y-auto px-3 pb-3">
@@ -199,7 +199,7 @@ export function AlertDrillPage() {
         </div>
       )}
 
-      <div className="bg-ui-bg-subtle flex flex-wrap items-center justify-between gap-3 rounded-b-xl px-5 py-3">
+      <div className="bg-ui-bg-subtle flex flex-wrap items-center justify-between gap-3 rounded-b-xl px-3 py-3">
         <Text size="xsmall" className="text-ui-fg-muted">
           Coverage shown as % of registered against target
         </Text>

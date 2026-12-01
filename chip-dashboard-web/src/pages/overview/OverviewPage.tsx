@@ -44,7 +44,7 @@ export function OverviewPage() {
   if (isPending || !data) return <OverviewSkeleton />
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <Hero data={data} />
 
       <section aria-labelledby="program-status">
@@ -71,20 +71,20 @@ export function OverviewPage() {
         ))}
       </section>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <DistrictMetricPanel state={state} metric={data.metric} onMetric={setMetric} />
         </div>
         <InsightsCard data={data} />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
         <RegistrationsCard data={data} />
         <DiseaseYieldCard data={data} />
         <AttentionCard data={data} />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <CoverageTrendCard data={data} />
         </div>
@@ -96,7 +96,7 @@ export function OverviewPage() {
 
 function OverviewSkeleton() {
   return (
-    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Loading overview">
+    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading overview">
       <SkeletonBlock className="h-40" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
@@ -119,7 +119,7 @@ function Hero({ data }: { data: Overview }) {
     { label: "Open actions", value: formatInt(h.openActions), alert: true },
   ]
   return (
-    <Card className="flex flex-col gap-6 p-6 lg:flex-row lg:items-center">
+    <Card className="flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
       <div className="min-w-0 flex-1">
         <Text size="xsmall" weight="plus" className="text-ui-fg-muted uppercase tracking-wider">
           Today · {todayLabel}
@@ -158,7 +158,7 @@ function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
   const tone = p.statusLabel === "Behind" ? "var(--tag-red-icon)" : STATUS_TONE[p.status]
   const ink = p.statusLabel === "Behind" ? "var(--tag-red-icon)" : p.status === "pending" ? "var(--tag-orange-text)" : "var(--tag-green-icon)"
   return (
-    <Card className="flex flex-col gap-3 border-l-[3px] p-4" style={{ borderLeftColor: p.color }}>
+    <Card className="flex flex-col gap-3 border-l-[3px] p-3" style={{ borderLeftColor: p.color }}>
       <div className="flex items-start gap-3">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ background: tint(p.color, 12, "transparent"), color: p.color }}>
           <Icon />
@@ -172,7 +172,7 @@ function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
           </Text>
         </div>
         <span
-          className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+          className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
           style={{ color: ink, background: tint(tone, 12, "transparent") }}
         >
           <span className="size-1.5 rounded-full" style={{ background: tone }} />
@@ -218,7 +218,7 @@ function QuickActions({ actions }: { actions: string[] }) {
             key={a}
             type="button"
             onClick={() => toast.info(`${a} is coming in a later milestone`)}
-            className="bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover flex items-center gap-3 rounded-xl px-4 py-3 text-left text-[13px] font-medium outline-none transition-shadow focus-visible:shadow-borders-interactive-with-focus"
+            className="bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover flex items-center gap-3 rounded-md px-3 py-3 text-left text-[13px] font-medium outline-none transition-shadow focus-visible:shadow-borders-interactive-with-focus"
           >
             <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: tint(c, 12, "transparent"), color: c }}>
               <Icon />
@@ -256,7 +256,7 @@ function Sparkline({ points, color }: { points: number[]; color: string }) {
 
 function KpiCard({ k }: { k: Kpi }) {
   return (
-    <Card className="border-t-[3px] p-4" style={{ borderTopColor: k.color }}>
+    <Card className="border-t-[3px] p-3" style={{ borderTopColor: k.color }}>
       <Text size="small" className="text-ui-fg-subtle">
         {k.label}
       </Text>
@@ -288,17 +288,17 @@ function InsightsCard({ data }: { data: Overview }) {
         }
         sub={`Generated ${data.insightsGeneratedAt} from Q1 data`}
       />
-      <ul className="flex flex-col gap-2.5 px-5">
+      <ul className="flex flex-col gap-2.5 px-3">
         {data.insights.map((i) => (
           <li key={i.text} className="border-l-[3px] py-0.5 pl-3 text-[13px] leading-snug" style={{ borderColor: INSIGHT_TONE[i.tone] }}>
             {i.text}
           </li>
         ))}
       </ul>
-      <Text size="xsmall" weight="plus" className="text-ui-fg-muted mt-5 px-5 uppercase tracking-wider">
+      <Text size="xsmall" weight="plus" className="text-ui-fg-muted mt-3 px-3 uppercase tracking-wider">
         Recommended actions
       </Text>
-      <div className="flex flex-col gap-1.5 px-5 pb-5 pt-2">
+      <div className="flex flex-col gap-1.5 px-3 pb-3 pt-2">
         {data.recommendedActions.map((a) => (
           <Button key={a} variant="secondary" size="small" className="justify-between" onClick={() => toast.info("Recommended actions are coming in a later milestone")}>
             {a}
@@ -344,7 +344,7 @@ function RegistrationsCard({ data }: { data: Overview }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div className="border-ui-border-base mx-5 mb-4 mt-2 flex items-baseline gap-2 border-t pt-3">
+      <div className="border-ui-border-base mx-3 mb-4 mt-2 flex items-baseline gap-2 border-t pt-3">
         <span className="tabular text-[20px] font-semibold">{formatInt(total)}</span>
         <Text size="xsmall" className="text-ui-fg-subtle">
           registered in the last 12 months
@@ -359,7 +359,7 @@ function DiseaseYieldCard({ data }: { data: Overview }) {
   return (
     <Card>
       <CardHeader title="NCD screening yield" sub="Confirmed cases by condition" />
-      <ul className="flex flex-col gap-3 px-5 pb-5">
+      <ul className="flex flex-col gap-3 px-3 pb-3">
         {data.diseases.map((d) => (
           <li key={d.name}>
             <div className="mb-1 flex justify-between text-[13px]">
@@ -384,7 +384,7 @@ function AttentionCard({ data }: { data: Overview }) {
   return (
     <Card>
       <CardHeader title="Attention queue" sub={`${data.attention.length} items need a decision`} />
-      <ul className="flex flex-col gap-1 px-3 pb-4">
+      <ul className="flex flex-col gap-1 px-3 pb-3">
         {data.attention.map((a) => {
           const s = SEVERITY[a.severity]
           const Icon = s.icon
@@ -414,7 +414,7 @@ function CoverageTrendCard({ data }: { data: Overview }) {
   return (
     <Card>
       <CardHeader title="Full immunization coverage" sub={`Last 12 months against the ${data.coverageTrend.target}% state target`} />
-      <div className="h-56 px-3 pb-4">
+      <div className="h-56 px-3 pb-3">
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border-base)" />
@@ -450,7 +450,7 @@ function ActivityCard({ data }: { data: Overview }) {
           </span>
         }
       />
-      <ol className="flex flex-col px-5 pb-4">
+      <ol className="flex flex-col px-3 pb-3">
         {data.activity.map((a) => {
           const Icon = ACTIVITY_ICON[a.kind] ?? ListCheckbox
           return (

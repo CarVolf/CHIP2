@@ -23,16 +23,16 @@ export function ProgramViewTab() {
   const total = program.indicatorGroups.reduce((n, g) => n + g.items.length, 0)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {data ? <StatCards data={data} program={program} /> : <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <SkeletonBlock key={i} className="h-28" />)}</div>}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="self-start">
-          <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <div className="flex items-center justify-between px-3 pb-2 pt-3">
             <Text weight="plus" className="text-ui-fg-interactive">
               Indicators
             </Text>
-            <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-full px-2 py-0.5 text-xs">{total}</span>
+            <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-md px-2 py-0.5 text-xs">{total}</span>
           </div>
           <div className="flex flex-col gap-1 px-3 pb-3">
             {program.indicatorGroups.map((g, gi) => {
@@ -44,7 +44,7 @@ export function ProgramViewTab() {
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpenGroup(open ? -1 : gi)}
-                    className="flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2.5 text-left outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus"
+                    className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2.5 text-left outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus"
                     style={{ background: tint(c, open ? 12 : 6), borderColor: tint(c, open ? 26 : 14, "transparent") }}
                   >
                     <span className="size-2 shrink-0 rounded-full" style={{ background: c }} />
@@ -87,7 +87,7 @@ export function ProgramViewTab() {
         </Card>
 
         <Card className="min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 px-3 pb-3 pt-3">
             <div>
               <Text size="xsmall" weight="plus" className="text-ui-fg-interactive uppercase tracking-wider">
                 {data?.group ?? " "}
@@ -111,7 +111,7 @@ export function ProgramViewTab() {
             {error && !data ? (
               <ErrorState error={error} onRetry={() => refetch()} />
             ) : isPending || !data ? (
-              <div className="flex flex-col gap-2 px-5 pb-5">{Array.from({ length: 8 }, (_, i) => <SkeletonBlock key={i} className="h-9" />)}</div>
+              <div className="flex flex-col gap-2 px-3 pb-3">{Array.from({ length: 8 }, (_, i) => <SkeletonBlock key={i} className="h-9" />)}</div>
             ) : view === "table" ? (
               <IndicatorTable data={data} program={program} />
             ) : (
@@ -146,7 +146,7 @@ function StatCards({ data, program }: { data: IndicatorData; program: Program })
       {cards.map((c) => {
         const Icon = c.icon
         return (
-          <div key={c.label} className="rounded-xl border p-4" style={{ background: tint(c.c, 7), borderColor: tint(c.c, 20, "transparent") }}>
+          <div key={c.label} className="rounded-xl border p-3" style={{ background: tint(c.c, 7), borderColor: tint(c.c, 20, "transparent") }}>
             <div className="flex items-center gap-2">
               <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: tint(c.c, 14, "transparent"), color: c.c }}>
                 <Icon />
@@ -233,7 +233,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
           </Table.Body>
         </Table>
       </div>
-      <div className="flex items-center justify-between px-5 py-3">
+      <div className="flex items-center justify-between px-3 py-3">
         <Text size="xsmall" className="text-ui-fg-subtle tabular">
           {p * PAGE + 1}–{Math.min(data.rows.length, p * PAGE + PAGE)} of {data.rows.length} districts
         </Text>
@@ -262,13 +262,13 @@ function IndicatorMap({ state, data }: { state: string; data: IndicatorData }) {
       label: `${data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct)} · ${STATUS_LABEL[r.status]}`,
     }
   return (
-    <div className="px-5 pb-5">
+    <div className="px-3 pb-3">
       <DistrictMap
         state={state}
         styles={styles}
         label={`${data.name} by district`}
         legend={
-          <div className="text-ui-fg-subtle flex items-center gap-4 text-xs">
+          <div className="text-ui-fg-subtle flex items-center gap-3 text-xs">
             {(["better", "average", "low"] as const).map((s) => (
               <span key={s} className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm" style={{ background: tint(STATUS_COLORS[s], 42) }} />

@@ -42,8 +42,8 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
   const pendingCount = pending.data?.users.length
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <div className="flex flex-col gap-3">
+      <Card className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
         <div>
           <Text weight="plus" className="text-[16px]">
             User approvals
@@ -78,7 +78,7 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
         {error ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : isPending || !data ? (
-          <div className="flex flex-col gap-2 p-5">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-12" />)}</div>
+          <div className="flex flex-col gap-2 p-3">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-12" />)}</div>
         ) : data.users.length === 0 ? (
           <EmptyState icon={<Users />} title={tab === "pending" ? "No requests waiting" : `No ${tab} accounts`}>
             {tab === "pending" ? "New registrations for your state will appear here for approval." : undefined}
