@@ -28,7 +28,7 @@ export function DistrictMetricPanel({ state, metric, onMetric }: { state: string
         sub={`${metric.label} · all ${metric.districts.length} reporting districts`}
         actions={<Segmented label="Metric" size="small" options={METRIC_TABS} value={metric.key} onChange={onMetric} />}
       />
-      <div className="grid grid-cols-1 gap-6 px-5 pb-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid grid-cols-1 gap-3 px-3 pb-3 lg:grid-cols-[minmax(0,1fr)_260px]">
         <DistrictMap
           state={state}
           label={`${metric.label} by district`}
@@ -48,7 +48,7 @@ export function DistrictMetricPanel({ state, metric, onMetric }: { state: string
             </div>
           }
         />
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3">
           <RankList title="Needs intervention" items={bottom} color="var(--tag-red-icon)" low={low} high={high} />
           <RankList title="Top performing" items={top} color="var(--tag-green-icon)" low={low} high={high} />
         </div>

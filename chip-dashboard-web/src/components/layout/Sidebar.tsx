@@ -40,7 +40,7 @@ function Item({
           <Ico className="shrink-0" style={{ color: isActive ? "var(--fg-interactive)" : color }} />
           {!collapsed && <span className="truncate">{label}</span>}
           {!collapsed && badge ? (
-            <span className="tabular text-ui-fg-error ml-auto rounded-full px-1.5 text-[11px] font-medium" style={{ background: "color-mix(in srgb, var(--tag-red-icon) 12%, transparent)" }}>
+            <span className="tabular text-ui-fg-error ml-auto rounded-md px-1.5 text-[11px] font-medium" style={{ background: "color-mix(in srgb, var(--tag-red-icon) 12%, transparent)" }}>
               {badge}
             </span>
           ) : null}

@@ -20,7 +20,7 @@ export function SettingsPage() {
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)]">
       <Card className="self-start p-2">
         <nav aria-label="Settings sections" className="flex flex-col gap-1">
           {sections.map(({ to, label, sub, icon: Icon, ...rest }) => {
@@ -43,7 +43,7 @@ export function SettingsPage() {
                 </span>
                 {badge ? (
                   <span
-                    className="tabular text-ui-fg-error mt-0.5 rounded-full px-1.5 text-[11px] font-medium"
+                    className="tabular text-ui-fg-error mt-0.5 rounded-md px-1.5 text-[11px] font-medium"
                     style={{ background: "color-mix(in srgb, var(--tag-red-icon) 12%, transparent)" }}
                     aria-label={`${badge} pending`}
                   >
@@ -81,7 +81,7 @@ export function AccountSettings() {
   ]
   return (
     <Card>
-      <div className="px-5 pb-2 pt-4">
+      <div className="px-3 pb-2 pt-3">
         <Text weight="plus" className="text-[16px]">
           My account
         </Text>
@@ -89,7 +89,7 @@ export function AccountSettings() {
           To change these details, ask your State Admin.
         </Text>
       </div>
-      <dl className="grid grid-cols-1 gap-x-8 px-5 pb-5 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-x-8 px-3 pb-3 sm:grid-cols-2">
         {rows.map(([k, v]) => (
           <div key={k} className="border-ui-border-base border-b py-3">
             <dt className="text-ui-fg-muted text-[11px] uppercase tracking-wide">{k}</dt>

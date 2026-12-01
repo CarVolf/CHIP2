@@ -34,7 +34,7 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
   }
 
   return (
-    <header className="bg-ui-bg-base/90 border-ui-border-base sticky top-0 z-20 flex h-16 items-center gap-4 border-b px-6 backdrop-blur">
+    <header className="bg-ui-bg-base/90 border-ui-border-base sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-3 backdrop-blur">
       <div className="min-w-0">
         <Text weight="plus" className="truncate text-[17px] leading-tight">
           {title}

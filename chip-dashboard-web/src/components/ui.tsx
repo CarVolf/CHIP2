@@ -16,7 +16,7 @@ export function Card({ className, children, style }: { className?: string; child
 
 export function CardHeader({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
+    <div className="flex flex-wrap items-start justify-between gap-3 px-3 pb-3 pt-3">
       <div className="min-w-0">
         <Heading level="h3" className="text-[15px]">
           {title}
@@ -66,9 +66,9 @@ export function Segmented<T extends string>({
 }) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as T)}>
-      <Tabs.List aria-label={label} className="bg-ui-bg-component h-10 gap-0.5 rounded-full p-0.5">
+      <Tabs.List aria-label={label} className="bg-ui-bg-component h-10 gap-0.5 rounded-md p-0.5">
         {options.map((o) => (
-          <Tabs.Trigger key={o.value} value={o.value} className="h-9 px-3.5">
+          <Tabs.Trigger key={o.value} value={o.value} className="h-9 rounded-md px-3.5">
             {o.label}
           </Tabs.Trigger>
         ))}

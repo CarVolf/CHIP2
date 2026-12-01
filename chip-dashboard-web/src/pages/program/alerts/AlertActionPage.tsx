@@ -78,7 +78,7 @@ export function AlertActionPage() {
   return (
     <Card>
       <form onSubmit={submit} noValidate>
-        <div className="px-5 pb-3 pt-4">
+        <div className="px-3 pb-3 pt-3">
           {typeof backTo === "string" ? (
             <Link to={backTo} relative="path" className="text-ui-fg-interactive inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
               <ChevronLeftMini /> Back to drill-down
@@ -96,7 +96,7 @@ export function AlertActionPage() {
           </Text>
         </div>
 
-        <dl className="bg-ui-bg-subtle mx-5 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl px-4 py-3">
+        <dl className="bg-ui-bg-subtle mx-3 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl px-3 py-3">
           {[
             ["Indicator", indicator],
             ["Geography", geography.name],
@@ -115,7 +115,7 @@ export function AlertActionPage() {
         ) : !options.data ? (
           <SkeletonBlock className="m-5 h-48" />
         ) : (
-          <div className="grid grid-cols-1 gap-4 px-5 py-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 px-3 py-3 md:grid-cols-2">
             <Field id="initiatedOn" label="Date of initiation" error={show("initiatedOn")}>
               <Input id="initiatedOn" type="date" value={initiatedOn} onChange={(e) => setInitiatedOn(e.target.value)} aria-invalid={!!show("initiatedOn")} />
             </Field>
@@ -176,7 +176,7 @@ export function AlertActionPage() {
           </div>
         )}
 
-        <div className="bg-ui-bg-subtle flex justify-end gap-2 rounded-b-xl px-5 py-3">
+        <div className="bg-ui-bg-subtle flex justify-end gap-2 rounded-b-xl px-3 py-3">
           <Button type="button" variant="secondary" size="small" onClick={() => (typeof backTo === "number" ? navigate(backTo) : navigate(backTo))}>
             Cancel
           </Button>

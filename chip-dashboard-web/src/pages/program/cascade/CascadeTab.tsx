@@ -52,8 +52,8 @@ export function CascadeTab() {
   ]
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <div className="flex flex-col gap-3">
+      <Card className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
         <div>
           <Text weight="plus" className="text-[17px]">
             Cascade View
@@ -84,7 +84,7 @@ export function CascadeTab() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summary.map((s) => (
-          <div key={s.label} className="rounded-xl border px-4 py-3" style={{ background: tint(s.c, 7), borderColor: tint(s.c, 20, "transparent") }}>
+          <div key={s.label} className="rounded-xl border px-3 py-3" style={{ background: tint(s.c, 7), borderColor: tint(s.c, 20, "transparent") }}>
             <Text size="xsmall" weight="plus" className="truncate uppercase tracking-wide" style={{ color: `color-mix(in srgb, ${s.c} 85%, var(--fg-base))` }}>
               {s.label}
             </Text>
@@ -96,13 +96,13 @@ export function CascadeTab() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="flex flex-col self-stretch">
-          <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <div className="flex items-center justify-between px-3 pb-2 pt-3">
             <Text weight="plus" className="text-ui-fg-interactive">
               Graph Indicators
             </Text>
-            <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-full px-2 py-0.5 text-xs">{program.cascades.length}</span>
+            <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-md px-2 py-0.5 text-xs">{program.cascades.length}</span>
           </div>
           <div className="flex flex-col gap-2 px-3">
             {program.cascades.map((c, i) => {
@@ -114,7 +114,7 @@ export function CascadeTab() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setCat(i)}
-                  className="flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus"
+                  className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus"
                   style={{ background: tint(color, on ? 11 : 4), borderColor: tint(color, on ? 32 : 12, "transparent") }}
                 >
                   <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
@@ -131,7 +131,7 @@ export function CascadeTab() {
               )
             })}
           </div>
-          <div className="border-ui-border-base mx-4 mt-auto border-t pb-4 pt-4">
+          <div className="border-ui-border-base mx-3 mt-auto border-t pb-3 pt-3">
             <Text size="xsmall" weight="plus" className="text-ui-fg-muted uppercase tracking-wider">
               Stage vs target
             </Text>
@@ -143,14 +143,14 @@ export function CascadeTab() {
           </div>
         </Card>
 
-        <Card className="min-w-0 px-5 py-4">
+        <Card className="min-w-0 px-3 py-3">
           <Text size="xsmall" weight="plus" className="text-ui-fg-interactive uppercase tracking-wider">
             {program.label}
           </Text>
           <Text weight="plus" className="text-[16px]">
             {cascade.name}
           </Text>
-          <div className={clx("mt-4 grid gap-6", compare === "cascade" && other && "xl:grid-cols-2")}>
+          <div className={clx("mt-3 grid gap-3", compare === "cascade" && other && "xl:grid-cols-2")}>
             <Funnel
               stages={stages}
               previous={compare === "period" ? previous.data?.previous : undefined}
@@ -197,7 +197,7 @@ function Funnel({ stages, previous, previousLabel }: { stages: Stage[]; previous
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-[13px] font-medium">{s.name}</span>
-                <span className="rounded-full px-2 py-px text-[10.5px] font-semibold" style={{ background: tint(STATUS_COLORS[tone], 20), color: STATUS_INK[tone] }}>
+                <span className="rounded-md px-2 py-px text-[10.5px] font-semibold" style={{ background: tint(STATUS_COLORS[tone], 20), color: STATUS_INK[tone] }}>
                   {vs}% vs target
                 </span>
               </span>
