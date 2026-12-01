@@ -1,10 +1,11 @@
 import { Text } from "@medusajs/ui"
 import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
-import { Card, CardHeader, Segmented } from "@/components/ui"
+import { Card, CardHeader, Segmented, tint } from "@/components/ui"
 import type { MetricKey, Overview } from "@/lib/types"
 
-// Sequential blue scale from the prototype (low → high coverage).
-const SCALE = ["#E7F0FF", "#CBDEFF", "#8FB4E8", "#5486C9", "#2C5391"]
+// Sequential scale (low → high coverage): Medusa blue mixed into the surface,
+// so it follows light/dark mode.
+const SCALE = [14, 30, 50, 72, 100].map((pct) => tint("var(--tag-blue-icon)", pct))
 
 const METRIC_TABS: { value: MetricKey; label: string }[] = [
   { value: "anc", label: "ANC4+" },
@@ -27,7 +28,7 @@ export function DistrictMetricPanel({ state, metric, onMetric }: { state: string
         sub={`${metric.label} · all ${metric.districts.length} reporting districts`}
         actions={<Segmented label="Metric" size="small" options={METRIC_TABS} value={metric.key} onChange={onMetric} />}
       />
-      <div className="grid grid-cols-1 gap-6 px-5 pb-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid grid-cols-1 gap-3 px-3 pb-3 lg:grid-cols-[minmax(0,1fr)_260px]">
         <DistrictMap
           state={state}
           label={`${metric.label} by district`}
@@ -47,9 +48,9 @@ export function DistrictMetricPanel({ state, metric, onMetric }: { state: string
             </div>
           }
         />
-        <div className="flex flex-col gap-5">
-          <RankList title="Needs intervention" items={bottom} color="var(--chip-error)" low={low} high={high} />
-          <RankList title="Top performing" items={top} color="var(--chip-success)" low={low} high={high} />
+        <div className="flex flex-col gap-3">
+          <RankList title="Needs intervention" items={bottom} color="var(--tag-red-icon)" low={low} high={high} />
+          <RankList title="Top performing" items={top} color="var(--tag-green-icon)" low={low} high={high} />
         </div>
       </div>
     </Card>

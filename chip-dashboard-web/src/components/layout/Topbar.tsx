@@ -1,5 +1,6 @@
 import { ArrowDownTray, BellAlert, Calendar, ChevronDown, Map, Moon, Sun } from "@medusajs/icons"
-import { Button, DropdownMenu, IconButton, Input, Kbd, Popover, Text, clx, toast } from "@medusajs/ui"
+import { Kbd, Popover, Text, toast } from "@medusajs/ui"
+import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router"
 import { useMeta, useNotifications } from "@/lib/api"
@@ -33,8 +34,8 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
   }
 
   return (
-    <header className="bg-ui-bg-base/90 border-ui-border-base sticky top-0 z-20 flex h-16 items-center gap-4 border-b px-6 backdrop-blur">
-      <div className="min-w-0 shrink-0">
+    <header className="bg-ui-bg-base/90 border-ui-border-base sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-3 backdrop-blur">
+      <div className="min-w-0">
         <Text weight="plus" className="truncate text-[17px] leading-tight">
           {title}
         </Text>
@@ -70,14 +71,16 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
               <ChevronDown className="text-ui-fg-muted" />
             </Button>
           </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end">
+          <DropdownMenu.Content align="end" className="min-w-[240px]">
             <DropdownMenu.Label>Switch state</DropdownMenu.Label>
-            {meta?.states.map((s) => (
-              <DropdownMenu.Item key={s.key} onClick={() => switchState(s.key)} className={clx(s.key === state && "text-chip-primary font-medium")}>
-                {s.name}
-                <span className="text-ui-fg-muted ml-auto pl-4 text-xs">{s.districts} districts</span>
-              </DropdownMenu.Item>
-            ))}
+            <DropdownMenu.RadioGroup value={state} onValueChange={switchState}>
+              {meta?.states.map((s) => (
+                <DropdownMenu.RadioItem key={s.key} value={s.key}>
+                  {s.name}
+                  <span className="text-ui-fg-muted txt-compact-xsmall ml-auto pl-4">{s.districts} districts</span>
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
           </DropdownMenu.Content>
         </DropdownMenu>
 
@@ -91,13 +94,15 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
               <ChevronDown className="text-ui-fg-muted" />
             </Button>
           </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end">
+          <DropdownMenu.Content align="end" className="min-w-[200px]">
             <DropdownMenu.Label>Financial year</DropdownMenu.Label>
-            {fyOptions.map((o) => (
-              <DropdownMenu.Item key={o.start} onClick={() => setFy(o.start)} className={clx(o.start === fy.start && "text-chip-primary font-medium")}>
-                {o.label}
-              </DropdownMenu.Item>
-            ))}
+            <DropdownMenu.RadioGroup value={String(fy.start)} onValueChange={(v) => setFy(Number(v))}>
+              {fyOptions.map((o) => (
+                <DropdownMenu.RadioItem key={o.start} value={String(o.start)}>
+                  {o.label}
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
           </DropdownMenu.Content>
         </DropdownMenu>
 
@@ -165,7 +170,7 @@ function NotificationsButton() {
       <Popover.Trigger asChild>
         <IconButton variant="transparent" aria-label={unread ? "Notifications (unread)" : "Notifications"} className="relative">
           <BellAlert />
-          {unread && <span className="bg-chip-error absolute right-1.5 top-1.5 size-2 rounded-full ring-2 ring-[var(--bg-base)]" />}
+          {unread && <span className="bg-ui-tag-red-icon absolute right-1.5 top-1.5 size-2 rounded-full ring-2 ring-[var(--bg-base)]" />}
         </IconButton>
       </Popover.Trigger>
       <Popover.Content align="end" className="w-[380px] p-0">
@@ -195,7 +200,7 @@ function NotificationsButton() {
                       <Text size="small" weight="plus" className="flex-1">
                         {n.title}
                       </Text>
-                      {n.unread && <span className="bg-chip-primary mt-1.5 size-2 shrink-0 rounded-full" aria-label="Unread" />}
+                      {n.unread && <span className="bg-ui-bg-interactive mt-1.5 size-2 shrink-0 rounded-full" aria-label="Unread" />}
                     </div>
                     <Text size="xsmall" className="text-ui-fg-subtle">
                       {n.desc}

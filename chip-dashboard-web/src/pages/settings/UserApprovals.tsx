@@ -1,5 +1,6 @@
 import { ArrowPath, CheckCircle, Users, XCircle } from "@medusajs/icons"
-import { Button, IconButton, Select, Table, Text, Tooltip, toast, usePrompt } from "@medusajs/ui"
+import { Table, Text, Tooltip, toast, usePrompt } from "@medusajs/ui"
+import { Button, IconButton, Select } from "@/components/controls"
 import { useState } from "react"
 import { Card, EmptyState, ErrorState, Segmented, SkeletonBlock } from "@/components/ui"
 import { ApiError, useAdminUsers, useAuthOptions, useMe, useReviewUser } from "@/lib/api"
@@ -12,10 +13,10 @@ const TABS: { value: UserStatus; label: string }[] = [
   { value: "rejected", label: "Rejected" },
 ]
 const STATUS_COLOR: Record<UserStatus, string> = {
-  pending: "var(--chip-warning)",
-  active: "var(--chip-success)",
+  pending: "var(--tag-orange-icon)",
+  active: "var(--tag-green-icon)",
   inactive: "var(--fg-muted)",
-  rejected: "var(--chip-error)",
+  rejected: "var(--tag-red-icon)",
 }
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
@@ -41,8 +42,8 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
   const pendingCount = pending.data?.users.length
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <div className="flex flex-col gap-3">
+      <Card className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
         <div>
           <Text weight="plus" className="text-[16px]">
             User approvals
@@ -77,7 +78,7 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
         {error ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : isPending || !data ? (
-          <div className="flex flex-col gap-2 p-5">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-12" />)}</div>
+          <div className="flex flex-col gap-2 p-3">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-12" />)}</div>
         ) : data.users.length === 0 ? (
           <EmptyState icon={<Users />} title={tab === "pending" ? "No requests waiting" : `No ${tab} accounts`}>
             {tab === "pending" ? "New registrations for your state will appear here for approval." : undefined}
@@ -180,7 +181,7 @@ function UserRow({ u, self }: { u: User; self: boolean }) {
         {self ? null : u.status === "pending" ? (
           <div className="flex justify-end gap-2">
             <Button size="small" variant="secondary" onClick={() => act("rejected", "Reject")} disabled={review.isPending}>
-              <XCircle className="text-chip-error" />
+              <XCircle className="text-ui-fg-error" />
               Reject
             </Button>
             <Button size="small" onClick={() => act("active", "Approve")} isLoading={review.isPending}>
