@@ -2,13 +2,13 @@ import { ArrowDownTray, ChevronDown, ChevronLeftMini, ChevronRightMini, MapPin, 
 import { Table, Text, Tooltip, clx, toast } from "@medusajs/ui"
 import { Button, IconButton } from "@/components/controls"
 import { useState } from "react"
-import { useNavigate } from "react-router"
 import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
 import { Card, ErrorState, ProgressBar, Segmented, SkeletonBlock, STATUS_COLORS, StatusTag, tint } from "@/components/ui"
 import { useIndicator } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
 import type { IndicatorData, Program } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
+import { InitiateActionModal, type ActionTarget } from "../alerts/AlertActionPage"
 
 const GROUP_COLORS = ["var(--tag-blue-icon)", "var(--tag-green-icon)", "var(--tag-red-icon)", "var(--tag-orange-text)", "var(--tag-purple-icon)", "var(--tag-orange-icon)", "var(--tag-blue-text)"]
 const STATUS_LABEL = { better: "Better", average: "Average", low: "Low" } as const
@@ -170,7 +170,7 @@ function StatCards({ data, program }: { data: IndicatorData; program: Program })
 }
 
 function IndicatorTable({ data, program }: { data: IndicatorData; program: Program }) {
-  const navigate = useNavigate()
+  const [actionFor, setActionFor] = useState<ActionTarget | null>(null)
   const [page, setPage] = useState(0)
   const pages = Math.max(1, Math.ceil(data.rows.length / PAGE))
   const p = Math.min(page, pages - 1)
@@ -181,6 +181,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
 
   return (
     <>
+      <InitiateActionModal target={actionFor} onClose={() => setActionFor(null)} />
       <div className="overflow-x-auto">
         <Table>
           <Table.Header>
@@ -218,11 +219,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
                       size="small"
                       variant="transparent"
                       aria-label={`Initiate action for ${r.district}`}
-                      onClick={() =>
-                        navigate(
-                          `../action?${new URLSearchParams({ name: r.district, level: "District", value: `${Math.round(r.pct)}%`, indicator: data.name })}`,
-                        )
-                      }
+                      onClick={() => setActionFor({ name: r.district, level: "District", value: `${Math.round(r.pct)}%`, indicator: data.name })}
                     >
                       <Target className="text-ui-fg-interactive" />
                     </IconButton>

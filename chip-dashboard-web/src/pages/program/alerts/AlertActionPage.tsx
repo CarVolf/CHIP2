@@ -1,9 +1,9 @@
-import { ChevronLeftMini, XMarkMini } from "@medusajs/icons"
-import { Badge, Label, Text, Textarea, toast } from "@medusajs/ui"
+import { XMark, XMarkMini } from "@medusajs/icons"
+import { Badge, FocusModal, Label, Text, Textarea, toast } from "@medusajs/ui"
 import { Button, IconButton, Input, Select } from "@/components/controls"
 import { useMemo, useState, type FormEvent } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
-import { Card, ErrorState, SkeletonBlock } from "@/components/ui"
+import { useNavigate, useSearchParams } from "react-router"
+import { ErrorState, SkeletonBlock } from "@/components/ui"
 import { ApiError, useActionOptions, useCreateAction, useMeta } from "@/lib/api"
 import type { GeoLevel } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
@@ -12,25 +12,51 @@ const LEVELS: GeoLevel[] = ["State", "Division", "District", "Taluk", "Block", "
 const todayISO = () => new Date().toISOString().slice(0, 10)
 const yearEnd = () => `${new Date().getFullYear()}-12-31`
 
-/** "Initiate action" form (prototype: isAction). Geography comes from the URL. */
+export type ActionTarget = { name: string; level: GeoLevel; value: string; indicator: string }
+
+/**
+ * Deep-link route (/action?name=&level=&value=&indicator=&from=): opens the
+ * Initiate action modal and, when closed, returns to the drill-down it came
+ * from (or the previous page). In-app buttons open the modal directly.
+ */
 export function AlertActionPage() {
   const { state, program } = useProgramCtx()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { data: meta } = useMeta()
-  const options = useActionOptions()
-  const create = useCreateAction(state)
-
   const stateName = meta?.states.find((s) => s.key === state)?.name ?? "State"
   const levelParam = params.get("level") as GeoLevel | null
-  const geography = {
-    name: params.get("name") || stateName,
-    level: levelParam && LEVELS.includes(levelParam) ? levelParam : ("State" as GeoLevel),
-    value: params.get("value") || "—",
-  }
-  const indicator = params.get("indicator") || program.alertGroups[0]?.items[0]?.indicator || program.label
   const from = params.get("from")
-  const backTo = from ? `../alerts/${from}` : -1
+  const target: ActionTarget = {
+    name: params.get("name") || stateName,
+    level: levelParam && LEVELS.includes(levelParam) ? levelParam : "State",
+    value: params.get("value") || "—",
+    indicator: params.get("indicator") || program.alertGroups[0]?.items[0]?.indicator || program.label,
+  }
+  const close = () => (from ? navigate(`../alerts/${from}`, { relative: "path" }) : navigate(-1))
+  return <InitiateActionModal target={target} onClose={close} />
+}
+
+/** "Initiate action" form in a centred modal (prototype: isAction). Render it only while open. */
+export function InitiateActionModal({ target, onClose }: { target: ActionTarget | null; onClose: () => void }) {
+  return (
+    <FocusModal open={!!target} onOpenChange={(o) => !o && onClose()}>
+      <FocusModal.Content
+        overlayProps={{ className: "z-50" }}
+        className="inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[640px] rounded-md"
+      >
+        {target && <ActionForm target={target} onDone={onClose} />}
+      </FocusModal.Content>
+    </FocusModal>
+  )
+}
+
+function ActionForm({ target: geo, onDone }: { target: ActionTarget; onDone: () => void }) {
+  const { state, program } = useProgramCtx()
+  const options = useActionOptions()
+  const create = useCreateAction(state)
+  const { indicator } = geo
+  const geography = { name: geo.name, level: geo.level, value: geo.value }
 
   const [initiatedOn, setInitiatedOn] = useState(todayISO)
   const [expectedBy, setExpectedBy] = useState(yearEnd)
@@ -61,8 +87,7 @@ export function AlertActionPage() {
       {
         onSuccess: () => {
           toast.success("Action initiated", { description: `${geography.name} · assigned to ${responsible}` })
-          if (typeof backTo === "number") navigate(backTo)
-          else navigate(backTo)
+          onDone()
         },
         onError: (err) => {
           if (!(err instanceof ApiError && err.fields)) toast.error("Couldn't save the action", { description: err.message })
@@ -76,27 +101,25 @@ export function AlertActionPage() {
   const typeOptions = options.data?.types ?? []
 
   return (
-    <Card>
-      <form onSubmit={submit} noValidate>
-        <div className="px-3 pb-3 pt-3">
-          {typeof backTo === "string" ? (
-            <Link to={backTo} relative="path" className="text-ui-fg-interactive inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
-              <ChevronLeftMini /> Back to drill-down
-            </Link>
-          ) : (
-            <Button type="button" size="small" variant="transparent" onClick={() => navigate(-1)} className="text-ui-fg-interactive -ml-2">
-              <ChevronLeftMini /> Back
-            </Button>
-          )}
-          <Text weight="plus" className="mt-2 text-[18px]">
-            Initiate action
-          </Text>
-          <Text size="small" className="text-ui-fg-subtle">
-            Create an action for field staff to flag the severity of this indicator
-          </Text>
+    <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
+      <div className="border-ui-border-base flex items-start justify-between gap-3 border-b px-3 py-3">
+        <div className="min-w-0">
+          <FocusModal.Title asChild>
+            <Text weight="plus" className="text-[18px]">
+              Initiate action
+            </Text>
+          </FocusModal.Title>
+          <FocusModal.Description className="text-ui-fg-subtle txt-small">Create an action for field staff to flag the severity of this indicator</FocusModal.Description>
         </div>
+        <FocusModal.Close asChild>
+          <IconButton type="button" size="small" variant="transparent" aria-label="Close">
+            <XMark />
+          </IconButton>
+        </FocusModal.Close>
+      </div>
 
-        <dl className="bg-ui-bg-subtle mx-3 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl px-3 py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <dl className="bg-ui-bg-subtle mx-3 mt-3 grid grid-cols-2 gap-x-6 gap-y-3 rounded-md px-3 py-3">
           {[
             ["Indicator", indicator],
             ["Geography", geography.name],
@@ -113,7 +136,7 @@ export function AlertActionPage() {
         {options.error ? (
           <ErrorState error={options.error} onRetry={() => options.refetch()} />
         ) : !options.data ? (
-          <SkeletonBlock className="m-5 h-48" />
+          <SkeletonBlock className="m-3 h-48" />
         ) : (
           <div className="grid grid-cols-1 gap-3 px-3 py-3 md:grid-cols-2">
             <Field id="initiatedOn" label="Date of initiation" error={show("initiatedOn")}>
@@ -130,7 +153,7 @@ export function AlertActionPage() {
                 <Select.Trigger id="responsible" aria-invalid={!!show("responsible")}>
                   <Select.Value placeholder="Select responsible" />
                 </Select.Trigger>
-                <Select.Content>
+                <Select.Content className="z-50">
                   {options.data.responsible.map((r) => (
                     <Select.Item key={r} value={r}>
                       {r}
@@ -144,7 +167,7 @@ export function AlertActionPage() {
                 <Select.Trigger id="type" aria-invalid={!!show("types")}>
                   <Select.Value placeholder="Select action" />
                 </Select.Trigger>
-                <Select.Content>
+                <Select.Content className="z-50">
                   {typeOptions.map((t) => (
                     <Select.Item key={t} value={t} disabled={types.includes(t)}>
                       {t}
@@ -175,17 +198,19 @@ export function AlertActionPage() {
             )}
           </div>
         )}
+      </div>
 
-        <div className="bg-ui-bg-subtle flex justify-end gap-2 rounded-b-xl px-3 py-3">
-          <Button type="button" variant="secondary" size="small" onClick={() => (typeof backTo === "number" ? navigate(backTo) : navigate(backTo))}>
+      <div className="bg-ui-bg-subtle border-ui-border-base flex justify-end gap-2 border-t px-3 py-3">
+        <FocusModal.Close asChild>
+          <Button type="button" variant="secondary" size="small">
             Cancel
           </Button>
-          <Button type="submit" size="small" isLoading={create.isPending} disabled={!options.data}>
-            Initiate action
-          </Button>
-        </div>
-      </form>
-    </Card>
+        </FocusModal.Close>
+        <Button type="submit" size="small" isLoading={create.isPending} disabled={!options.data}>
+          Initiate action
+        </Button>
+      </div>
+    </form>
   )
 }
 
