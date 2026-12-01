@@ -7,12 +7,12 @@ import type { Alert } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
 
 const GROUP_ICONS = [ExclamationCircle, ExclamationCircle, Heart]
-const GROUP_COLORS = ["var(--chip-error)", "var(--chip-warning-ink)", "var(--chip-info)"]
+const GROUP_COLORS = ["var(--tag-red-icon)", "var(--tag-orange-text)", "var(--tag-blue-icon)"]
 
 export function AlertsTab() {
   const { program } = useProgramCtx()
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {program.alertGroups.map((g, gi) => {
         const Icon = GROUP_ICONS[gi] ?? InformationCircle
         return (
@@ -36,12 +36,12 @@ export function AlertsTab() {
 }
 
 function AlertCard({ a }: { a: Alert }) {
-  const fg = a.bad ? "var(--chip-error)" : "var(--chip-warning-ink)"
-  const bg = a.bad ? tint("var(--chip-error)", 11, "transparent") : tint("var(--chip-warning)", 18, "transparent")
+  const fg = a.bad ? "var(--tag-red-icon)" : "var(--tag-orange-text)"
+  const bg = a.bad ? tint("var(--tag-red-icon)", 11, "transparent") : tint("var(--tag-orange-icon)", 18, "transparent")
   return (
     <Link
       to={String(a.index)}
-      className="bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover flex h-full flex-col rounded-xl p-4 outline-none transition-shadow focus-visible:shadow-borders-interactive-with-focus"
+      className="bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover flex h-full flex-col rounded-xl p-3 outline-none transition-shadow focus-visible:shadow-borders-interactive-with-focus"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ function AlertCard({ a }: { a: Alert }) {
           <ArrowTrendingIcon up={a.up} />
         </span>
       </div>
-      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+      <div className="mt-auto flex items-end justify-between gap-2 pt-3">
         <span className="tabular text-[26px] font-semibold leading-none">{a.value}</span>
         <DeltaChip up={a.up} bad={a.bad}>
           {a.delta} vs last month

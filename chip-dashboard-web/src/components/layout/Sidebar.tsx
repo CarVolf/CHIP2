@@ -1,5 +1,6 @@
 import { ArrowRightOnRectangle, EllipsisHorizontal, SidebarLeft } from "@medusajs/icons"
-import { Avatar, DropdownMenu, IconButton, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { Avatar, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { DropdownMenu, IconButton } from "@/components/controls"
 import { NavLink, useNavigate, useParams } from "react-router"
 import { useAdminUsers, useLogout, useMe, useMeta } from "@/lib/api"
 import { ADMINISTRATION, DashboardIcon, OPERATIONS, PROGRAM_ORDER, programIcon, type Icon } from "@/lib/nav"
@@ -29,17 +30,17 @@ function Item({
         clx(
           "relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus",
           collapsed && "justify-center px-0",
-          isActive ? "bg-chip-primary-50 text-chip-primary font-medium" : "text-ui-fg-base hover:bg-ui-bg-base-hover",
+          isActive ? "bg-ui-bg-highlight text-ui-fg-interactive font-medium" : "text-ui-fg-base hover:bg-ui-bg-base-hover",
         )
       }
     >
       {({ isActive }) => (
         <>
-          {isActive && <span aria-hidden className="bg-chip-primary absolute -left-2.5 bottom-2 top-2 w-[3px] rounded-r" />}
-          <Ico className="shrink-0" style={{ color: isActive ? "var(--chip-primary)" : color }} />
+          {isActive && <span aria-hidden className="bg-ui-bg-interactive absolute -left-2.5 bottom-2 top-2 w-[3px] rounded-r" />}
+          <Ico className="shrink-0" style={{ color: isActive ? "var(--fg-interactive)" : color }} />
           {!collapsed && <span className="truncate">{label}</span>}
           {!collapsed && badge ? (
-            <span className="tabular text-chip-error ml-auto rounded-full px-1.5 text-[11px] font-medium" style={{ background: "color-mix(in srgb, var(--chip-error) 12%, transparent)" }}>
+            <span className="tabular text-ui-fg-error ml-auto rounded-md px-1.5 text-[11px] font-medium" style={{ background: "color-mix(in srgb, var(--tag-red-icon) 12%, transparent)" }}>
               {badge}
             </span>
           ) : null}
@@ -87,7 +88,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       <div className={clx("flex h-16 items-center gap-2.5 px-3", collapsed && "justify-center")}>
         {!collapsed && (
           <>
-            <div className="bg-chip-primary-50 text-chip-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+            <div className="bg-ui-bg-highlight text-ui-fg-interactive flex size-9 shrink-0 items-center justify-center rounded-lg">
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                 <path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 7.8a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
               </svg>

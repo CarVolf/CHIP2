@@ -8,7 +8,7 @@ export function AnalyticsTab() {
     <Card>
       <EmptyState icon={<DocumentText />} title="Analytics">
         This view is not part of the current design. Open{" "}
-        <Link to="../alerts" className="text-chip-primary font-medium hover:underline">
+        <Link to="../alerts" className="text-ui-fg-interactive font-medium hover:underline">
           Critical Alerts
         </Link>{" "}
         to explore the alert-to-action flow.

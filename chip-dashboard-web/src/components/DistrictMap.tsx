@@ -97,7 +97,7 @@ export function DistrictMap({
                 role="button"
                 aria-label={`${d.name}: ${s?.label ?? "no data"}`}
                 fill={s?.fill ?? NO_DATA}
-                stroke={on ? "var(--chip-primary-hover)" : "var(--bg-base)"}
+                stroke={on ? "var(--fg-interactive-hover)" : "var(--bg-base)"}
                 strokeWidth={on ? 2.6 : 1.2}
                 strokeLinejoin="round"
                 className="cursor-default outline-none transition-[stroke-width] duration-100"
@@ -116,7 +116,7 @@ export function DistrictMap({
             <path
               d={geo.districts.find((d) => d.name === hover.name)?.d}
               fill="none"
-              stroke="var(--chip-primary)"
+              stroke="var(--fg-interactive)"
               strokeWidth={2.6}
               pointerEvents="none"
             />

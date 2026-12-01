@@ -34,10 +34,10 @@ export function AppShell() {
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar title={header.title} sub={header.sub} />
-          <main id="main" className="flex-1 px-6 py-5">
+          <main id="main" className="flex-1 p-3">
             <Outlet />
           </main>
-          <footer className="flex flex-wrap justify-between gap-2 px-6 pb-5">
+          <footer className="flex flex-wrap justify-between gap-2 px-3 pb-3">
             <Text size="xsmall" className="text-ui-fg-muted">
               Department of Health &amp; Family Welfare, Government of {stateName}
             </Text>

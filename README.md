@@ -4,7 +4,7 @@ Redesign of the CHIP 2.0 (CHIPV2-Web) dashboard, built from the Samasta prototyp
 
 | Folder | What | Local port |
 | --- | --- | --- |
-| `chip-dashboard-web/` | React 18 + Vite + TypeScript, [Medusa UI](https://docs.medusajs.com/ui) themed with the CHIP design tokens, TanStack Query, Recharts | 5180 |
+| `chip-dashboard-web/` | React 18 + Vite + TypeScript, [Medusa UI](https://docs.medusajs.com/ui) with its stock theme (Inter, Medusa colour tokens), TanStack Query, Recharts | 5180 |
 | `chip-dashboard-api/` | Go 1.26 API (standard library + pgx and x/crypto) | 8090 |
 
 Ports 3000 and 5173 belong to another project on this machine, so don't use them here.

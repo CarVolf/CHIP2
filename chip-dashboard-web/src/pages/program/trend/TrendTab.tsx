@@ -1,5 +1,6 @@
 import { ArrowDownTray, ArrowsPointingOut, ArrowsReduceDiagonal, Calendar, ChevronDown } from "@medusajs/icons"
-import { Button, Checkbox, DropdownMenu, IconButton, Popover, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { Checkbox, Label, Popover, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useState } from "react"
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis, type LabelProps } from "recharts"
 import { Card, ErrorState, Segmented, SkeletonBlock } from "@/components/ui"
@@ -8,8 +9,8 @@ import { formatAxis, formatInt, formatLongDate, formatTick, formatTipDate, parse
 import type { TrendData, TrendGeo, TrendRange } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
 
-const PALETTE = ["#3768B5", "#9333EA", "#C95F2A"]
-const SOLO_COLOR = "#E42D23"
+const PALETTE = ["var(--tag-blue-icon)", "var(--tag-purple-icon)", "var(--tag-orange-icon)"]
+const SOLO_COLOR = "var(--tag-red-icon)"
 const CAP = 3
 const RANGES: { value: TrendRange; label: string }[] = [
   { value: "30d", label: "30 days" },
@@ -99,8 +100,8 @@ export function TrendTab() {
   )
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-wrap items-end gap-2 px-4 py-3">
+    <div className="flex flex-col gap-3">
+      <Card className="flex flex-wrap items-end gap-2 px-3 py-3">
         <div className="px-1">
           <Text size="xsmall" className="text-ui-fg-muted uppercase tracking-wide">
             State
@@ -119,7 +120,7 @@ export function TrendTab() {
                 <button
                   type="button"
                   className={clx(
-                    "flex min-w-[150px] flex-1 flex-col rounded-lg border px-2.5 py-1.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus",
+                    "flex min-w-[150px] flex-1 flex-col rounded-md border px-2.5 py-1.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus",
                     locked || opts.length === 0 ? "bg-ui-bg-subtle border-ui-border-base cursor-not-allowed" : "bg-ui-bg-base border-ui-border-base hover:border-ui-border-strong",
                   )}
                   title={locked ? "Select a parent level first" : `Change ${l.label.toLowerCase()}`}
@@ -134,7 +135,7 @@ export function TrendTab() {
               <DropdownMenu.Content align="start" className="max-h-80 overflow-y-auto">
                 <DropdownMenu.Item onClick={() => pickGeo(l.key, undefined)}>{l.all}</DropdownMenu.Item>
                 {opts.map((o) => (
-                  <DropdownMenu.Item key={o} onClick={() => pickGeo(l.key, o)} className={clx(draftGeo[l.key] === o && "text-chip-primary font-medium")}>
+                  <DropdownMenu.Item key={o} onClick={() => pickGeo(l.key, o)} className={clx(draftGeo[l.key] === o && "text-ui-fg-interactive font-medium")}>
                     {o}
                   </DropdownMenu.Item>
                 ))}
@@ -160,11 +161,11 @@ export function TrendTab() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Card className="self-start px-3 pb-3 pt-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <Card className="self-start px-3 pb-3 pt-3">
           <div className="mb-3 flex items-center justify-between px-1">
             <Text weight="plus">Graph indicators</Text>
-            <span className={clx("tabular rounded-full px-2 py-0.5 text-[11px] font-medium", slots.length >= CAP ? "bg-chip-primary-50 text-chip-primary" : "bg-ui-bg-component text-ui-fg-subtle")}>
+            <span className={clx("tabular rounded-md px-2 py-0.5 text-[11px] font-medium", slots.length >= CAP ? "bg-ui-bg-highlight text-ui-fg-interactive" : "bg-ui-bg-component text-ui-fg-subtle")}>
               {slots.length} of {CAP} selected
             </span>
           </div>
@@ -202,7 +203,7 @@ export function TrendTab() {
           </ul>
         </Card>
 
-        <Card className={clx("min-w-0 px-4 pb-4 pt-3", fullscreen && "fixed inset-4 z-50 shadow-elevation-modal")}>
+        <Card className={clx("min-w-0 px-3 pb-3 pt-3", fullscreen && "fixed inset-4 z-50 shadow-elevation-modal")}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Segmented label="Time range" size="small" options={RANGES.filter((r) => r.value !== "custom")} value={range === "custom" ? ("" as TrendRange) : range} onChange={setRange} />
@@ -322,7 +323,7 @@ function CustomRange({ asOf, value, active, onApply }: { asOf: string; value: { 
           {active ? `${formatLongDate(value.from)} – ${formatLongDate(value.to)}` : "Custom"}
         </Button>
       </Popover.Trigger>
-      <Popover.Content align="start" className="w-[340px] p-4">
+      <Popover.Content align="start" className="w-[340px] p-3">
         <Text size="small" weight="plus">
           Custom range
         </Text>
@@ -339,14 +340,14 @@ function CustomRange({ asOf, value, active, onApply }: { asOf: string; value: { 
           ))}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <label className="text-xs">
-            <span className="text-ui-fg-subtle">From</span>
-            <input type="date" max={asOf} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="bg-ui-bg-field border-ui-border-base mt-1 w-full rounded-md border px-2 py-1.5 text-[13px]" />
-          </label>
-          <label className="text-xs">
-            <span className="text-ui-fg-subtle">To</span>
-            <input type="date" max={asOf} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="bg-ui-bg-field border-ui-border-base mt-1 w-full rounded-md border px-2 py-1.5 text-[13px]" />
-          </label>
+          <div>
+            <Label size="xsmall" htmlFor="trend-from" className="text-ui-fg-subtle">From</Label>
+            <Input id="trend-from" size="small" type="date" max={asOf} value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} className="mt-1" />
+          </div>
+          <div>
+            <Label size="xsmall" htmlFor="trend-to" className="text-ui-fg-subtle">To</Label>
+            <Input id="trend-to" size="small" type="date" max={asOf} value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} className="mt-1" />
+          </div>
         </div>
         <Text size="xsmall" className={clx("mt-2", valid ? "text-ui-fg-subtle" : "text-ui-fg-error")}>
           {valid ? `${days(draft.from, draft.to)} days selected` : `Pick a range ending on or before ${formatLongDate(asOf)}, up to 3 years`}
