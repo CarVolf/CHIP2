@@ -1,262 +1,212 @@
-import { ArrowDownMini, ChevronDown } from "@medusajs/icons"
-import { Text, clx } from "@medusajs/ui"
-import { DropdownMenu, Button } from "@/components/controls"
-import { useState } from "react"
-import { Card, ProgressBar, Segmented, STATUS_COLORS, STATUS_INK, tint } from "@/components/ui"
-import { useCascade, useMeta } from "@/lib/api"
+import { ArrowDownMini, ArrowDownRightMini, ArrowDownTray, ArrowUpRightMini } from "@medusajs/icons"
+import { Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { useMemo, useState } from "react"
+import { Button } from "@/components/controls"
+import { Card, STATUS_COLORS, tint } from "@/components/ui"
+import { useCascade } from "@/lib/api"
 import { formatInt, formatShort } from "@/lib/format"
-import type { ConversionStatus } from "@/lib/types"
-import { useProgramCtx } from "../ProgramLayout"
+import type { CascadeBreakdown, ConversionStatus, Program } from "@/lib/types"
+import { useProgramCtx, useTabActions } from "../ProgramLayout"
 
 type Stage = { name: string; value: number }
-type Compare = "off" | "period" | "cascade"
 
-const CAT_COLORS = ["var(--tag-blue-icon)", "var(--tag-purple-icon)", "var(--tag-green-icon)"]
-
-/** Stage tone vs the previous stage, as in the prototype: ≥90 on track, ≥70 attention. */
+/** Stage tone vs its target (the previous stage): ≥90 on track, ≥70 needs attention, else critical. */
 const stageTone = (pct: number): ConversionStatus => (pct >= 90 ? "ok" : pct >= 70 ? "mid" : "low")
-const dropOf = (vals: number[], i: number) => (i ? 1 - vals[i]! / vals[i - 1]! : 0)
-const biggestDrop = (vals: number[]) => vals.reduce((b, _, i) => (i && dropOf(vals, i) > dropOf(vals, b) ? i : b), 1)
 const pct1 = (x: number) => `${Math.round(x * 1000) / 10}%`
+const shortName = (s: string) => s.replace(/^Total /, "")
+const cascadeTitle = (s: string) => s.replace(/ Cascade$/, "")
 
+/**
+ * Cascade View, "stage blocks" layout: cascade picker on the left; on the right a
+ * summary strip and centred, tapered stage bars. Selecting a stage sets what the
+ * Download button (in the view tabs row) exports: that stage's lost records by block.
+ */
 export function CascadeTab() {
   const { state, program } = useProgramCtx()
-  const { data: meta } = useMeta()
-  const stateName = meta?.states.find((s) => s.key === state)?.name ?? ""
   const [cat, setCat] = useState(0)
-  const [period, setPeriod] = useState(0)
-  const [compare, setCompare] = useState<Compare>("off")
+  const [selected, setSelected] = useState(1)
 
   const cascade = program.cascades[Math.min(cat, program.cascades.length - 1)]!
   const stages = cascade.stages
-  const vals = stages.map((s) => s.value)
-  const big = biggestDrop(vals)
-  const last = stages.length - 1
-  const other = program.cascades.length > 1 ? program.cascades[(cat + 1) % program.cascades.length] : undefined
+  const stage = Math.min(Math.max(selected, 1), stages.length - 1)
+  const first = stages[0]!
+  const last = stages[stages.length - 1]!
 
-  // Only the previous-period values are needed (for "Previous period" compare).
-  const previous = useCascade(state, program.key, cascade.index, 1, period)
+  // Block-level breakdown of the selected stage (entered = previous stage, converted = this stage).
+  const breakdown = useCascade(state, program.key, cascade.index, stage, 0)
 
+  const pickCascade = (i: number) => {
+    setCat(i)
+    setSelected(1)
+  }
 
-  const compareOptions = [
-    { value: "off" as const, label: "No compare" },
-    { value: "period" as const, label: "Previous period" },
-    ...(other ? [{ value: "cascade" as const, label: "Other cascade" }] : []),
-  ]
-
-  const summary = [
-    { c: "var(--tag-blue-icon)", label: `Start · ${stages[0]!.name}`, value: formatShort(vals[0]!), note: `Stage 1 of ${stages.length}` },
-    { c: "var(--tag-green-icon)", label: `End · ${stages[last]!.name}`, value: formatShort(vals[last]!), note: `Stage ${stages.length} of ${stages.length}` },
-    { c: "var(--tag-purple-icon)", label: "Overall conversion", value: `${((vals[last]! / vals[0]!) * 100).toFixed(1)}%`, note: `${formatInt(vals[0]! - vals[last]!)} lost from start to end` },
-    { c: "var(--tag-red-icon)", label: "Biggest drop", value: pct1(dropOf(vals, big)), note: `${stages[big - 1]!.name} → ${stages[big]!.name}` },
-  ]
+  const downloadButton = useMemo(() => {
+    const ready = breakdown.data && breakdown.data.stage === stage && breakdown.data.index === cascade.index
+    return (
+      <Tooltip content={`Lost records by block · ${stages[stage]!.name}`}>
+        <Button disabled={!ready} isLoading={breakdown.isFetching && !ready} onClick={() => ready && downloadLostRecords(breakdown.data!, program, stages, stage)}>
+          <ArrowDownTray />
+          Download
+        </Button>
+      </Tooltip>
+    )
+  }, [breakdown.data, breakdown.isFetching, stage, cascade.index, program, stages])
+  useTabActions(downloadButton)
 
   return (
-    <div className="flex flex-col gap-3">
-      <Card className="flex flex-wrap items-center justify-between gap-3 px-3 py-3">
-        <div>
-          <Text weight="plus" className="text-[17px]">
-            Cascade View
-          </Text>
-          <Text size="xsmall" className="text-ui-fg-subtle">
-            {program.label} · {stateName} · {program.cascadePeriods[period]}
-          </Text>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented label="Compare" size="small" options={compareOptions} value={compare} onChange={setCompare} />
-          <DropdownMenu>
-            <DropdownMenu.Trigger asChild>
-              <Button variant="secondary" size="small">
-                {program.cascadePeriods[period]}
-                <ChevronDown className="text-ui-fg-muted" />
-              </Button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content align="end">
-              {program.cascadePeriods.map((p, i) => (
-                <DropdownMenu.Item key={p} onClick={() => setPeriod(i)} className={clx(i === period && "text-ui-fg-interactive font-medium")}>
-                  {p}
-                </DropdownMenu.Item>
-              ))}
-            </DropdownMenu.Content>
-          </DropdownMenu>
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <Card className="self-start p-3">
+        <div role="radiogroup" aria-label="Cascade" className="flex flex-col gap-2">
+          {program.cascades.map((c, i) => {
+            const on = i === cat
+            return (
+              <button
+                key={c.name}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => pickCascade(i)}
+                className={clx(
+                  "flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus",
+                  on ? "border-ui-border-interactive bg-ui-bg-highlight" : "border-ui-border-base bg-ui-bg-base hover:bg-ui-bg-base-hover",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={clx(
+                    "flex size-4 shrink-0 items-center justify-center rounded-full border",
+                    on ? "border-ui-border-interactive bg-ui-bg-interactive" : "border-ui-border-strong bg-ui-bg-base",
+                  )}
+                >
+                  {on && <span className="bg-ui-bg-base size-1.5 rounded-full" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={clx("block truncate text-[13px] font-medium", on && "text-ui-fg-interactive")}>{cascadeTitle(c.name)}</span>
+                  <span className="text-ui-fg-subtle block truncate text-[11px]">{shortName(c.stages[0]!.name)}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {summary.map((s) => (
-          <div key={s.label} className="rounded-xl border px-3 py-3" style={{ background: tint(s.c, 7), borderColor: tint(s.c, 20, "transparent") }}>
-            <Text size="xsmall" weight="plus" className="truncate uppercase tracking-wide" style={{ color: `color-mix(in srgb, ${s.c} 85%, var(--fg-base))` }}>
-              {s.label}
-            </Text>
-            <div className="tabular mt-1 text-[24px] font-semibold">{s.value}</div>
-            <Text size="xsmall" className="text-ui-fg-subtle truncate">
-              {s.note}
-            </Text>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <Card className="flex flex-col self-stretch">
-          <div className="flex items-center justify-between px-3 pb-2 pt-3">
-            <Text weight="plus" className="text-ui-fg-interactive">
-              Graph Indicators
-            </Text>
-            <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-md px-2 py-0.5 text-xs">{program.cascades.length}</span>
-          </div>
-          <div className="flex flex-col gap-2 px-3">
-            {program.cascades.map((c, i) => {
-              const color = CAT_COLORS[i % CAT_COLORS.length]!
-              const on = i === cat
-              return (
-                <button
-                  key={c.name}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setCat(i)}
-                  className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2.5 text-left outline-none focus-visible:shadow-borders-interactive-with-focus"
-                  style={{ background: tint(color, on ? 11 : 4), borderColor: tint(color, on ? 32 : 12, "transparent") }}
-                >
-                  <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium" style={{ color: on ? `color-mix(in srgb, ${color} 80%, var(--fg-base))` : undefined }}>
-                      {c.name}
-                    </span>
-                    <span className="text-ui-fg-muted block truncate text-[11px]">
-                      {c.stages.length} stages · from {c.stages[0]!.name.replace(/^Total /, "")}
-                    </span>
-                  </span>
-                  <span className="tabular bg-ui-bg-base text-ui-fg-subtle rounded-md px-1.5 text-xs">{c.stages.length}</span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="border-ui-border-base mx-3 mt-auto border-t pb-3 pt-3">
-            <Text size="xsmall" weight="plus" className="text-ui-fg-muted uppercase tracking-wider">
-              Stage vs target
-            </Text>
-            <ul className="text-ui-fg-subtle mt-2 flex flex-col gap-1.5 text-xs">
-              <li className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: tint(STATUS_COLORS.ok, 62) }} />On track · 90% and above</li>
-              <li className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: tint(STATUS_COLORS.mid, 62) }} />Needs attention · 70–89%</li>
-              <li className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: tint(STATUS_COLORS.low, 62) }} />Critical · below 70%</li>
-            </ul>
-          </div>
-        </Card>
-
-        <Card className="min-w-0 px-3 py-3">
-          <Text size="xsmall" weight="plus" className="text-ui-fg-interactive uppercase tracking-wider">
-            {program.label}
-          </Text>
-          <Text weight="plus" className="text-[16px]">
-            {cascade.name}
-          </Text>
-          <div className={clx("mt-3 grid gap-3", compare === "cascade" && other && "xl:grid-cols-2")}>
-            <Funnel
-              stages={stages}
-              previous={compare === "period" ? previous.data?.previous : undefined}
-              previousLabel={["Last month", "Month before", "Previous quarter", "Previous 6 months", "Last year"][period]}
-            />
-            {compare === "cascade" && other && (
-              <div>
-                <Text size="small" weight="plus" className="text-ui-fg-subtle mb-2">
-                  Compared with · {other.name}
-                </Text>
-                <Funnel stages={other.stages} />
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
-
+      <Card className="flex min-w-0 flex-col gap-3 p-3">
+        <Summary first={first} last={last} />
+        <StageBars stages={stages} selected={stage} onSelect={setSelected} />
+        <Text size="xsmall" className="text-ui-fg-muted text-center">
+          Select a stage to choose what Download exports: its lost records by block.
+        </Text>
+      </Card>
     </div>
   )
 }
 
-function Funnel({ stages, previous, previousLabel }: { stages: Stage[]; previous?: number[]; previousLabel?: string }) {
-  const vals = stages.map((s) => s.value)
-  const big = biggestDrop(vals)
-  const top = vals[0]!
+function Summary({ first, last }: { first: Stage; last: Stage }) {
+  const kept = last.value / first.value
+  const lost = first.value - last.value
+  const cells = [
+    { label: first.name, value: formatInt(first.value), tone: "text-ui-fg-base" },
+    { label: last.name, value: formatInt(last.value), tone: "text-ui-tag-green-text", pct: pct1(kept), up: true },
+    { label: "Overall Loss", value: formatInt(lost), tone: "text-ui-tag-red-text", pct: pct1(1 - kept), up: false },
+  ]
   return (
-    <ol className="flex flex-col items-center">
+    <dl className="bg-ui-bg-subtle grid grid-cols-1 gap-3 rounded-md p-3 sm:grid-cols-3">
+      {cells.map((c, i) => (
+        <div key={c.label} className={clx("min-w-0", i > 0 && "sm:border-ui-border-base sm:border-l sm:pl-3")}>
+          <dt className="text-ui-fg-subtle truncate text-xs">{c.label}</dt>
+          <dd className={clx("tabular mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[22px] font-semibold leading-tight", c.tone)}>
+            {c.value}
+            {c.pct && (
+              <span className="inline-flex items-center text-[15px]">
+                ({c.pct}
+                {c.up ? <ArrowUpRightMini /> : <ArrowDownRightMini />})
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function StageBars({ stages, selected, onSelect }: { stages: Stage[]; selected: number; onSelect: (i: number) => void }) {
+  const top = stages[0]!.value
+  const n = stages.length
+  return (
+    <ol aria-label="Cascade stages" className="flex flex-col items-center gap-2">
       {stages.map((s, i) => {
-        const prev = i ? vals[i - 1]! : s.value
-        const vs = Math.round((s.value / prev) * 100)
-        const tone = stageTone(vs)
-        const biggest = i > 0 && i === big
-        const width = stages.length > 1 ? 100 - i * (42 / (stages.length - 1)) : 100
-        const pv = previous?.[i]
-        const delta = pv ? ((s.value - pv) / pv) * 100 : 0
-        const body = (
+        const target = i ? stages[i - 1]!.value : s.value
+        const vs = Math.round((s.value / target) * 100)
+        const color = STATUS_COLORS[stageTone(vs)]
+        const lost = target - s.value
+        const on = i > 0 && i === selected
+        // Stepped widths: full width at the top, narrowing to ~58% at the last stage.
+        const width = n > 1 ? 100 - i * (42 / (n - 1)) : 100
+        const content = (
           <>
-            <span
-              className="tabular flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
-              style={{ background: tint(STATUS_COLORS[tone], 18), color: STATUS_INK[tone] }}
-            >
-              {i + 1}
-            </span>
             <span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="text-[13px] font-medium">{s.name}</span>
-                <span className="rounded-md px-2 py-px text-[10.5px] font-semibold" style={{ background: tint(STATUS_COLORS[tone], 20), color: STATUS_INK[tone] }}>
-                  {vs}% vs target
-                </span>
-              </span>
-              <span className="mt-1.5 block">
-                <ProgressBar value={(s.value / top) * 100} color={tint(STATUS_COLORS[tone], 62)} track="var(--bg-component)" height={6} />
-              </span>
-              {pv !== undefined && (
-                <span className="mt-1 block">
-                  <ProgressBar value={(pv / top) * 100} color="var(--fg-muted)" track="transparent" height={3} />
-                </span>
-              )}
-              <span className="text-ui-fg-muted mt-1 block text-[11px]">
-                {((s.value / top) * 100).toFixed(1)}% of {stages[0]!.name.replace(/^Total /, "").toLowerCase()}
-                {pv !== undefined && (
-                  <>
-                    {" · "}
-                    {previousLabel}: {formatShort(pv)}{" "}
-                    <span style={{ color: delta >= 0 ? STATUS_INK.ok : STATUS_INK.low }}>
-                      ({delta >= 0 ? "+" : ""}
-                      {delta.toFixed(1)}%)
-                    </span>
-                  </>
-                )}
-              </span>
+              <span className="block text-[13px] font-semibold leading-tight">{s.name}</span>
+              <span className="text-ui-fg-subtle tabular block text-[11px]">{pct1(s.value / top)} of total</span>
             </span>
-            <span className="shrink-0 text-right">
-              <span className="tabular block text-[17px] font-semibold">{formatShort(s.value)}</span>
-              <span className="text-ui-fg-muted tabular block text-[11px]">Target {formatShort(prev)}</span>
+            {i > 0 && (
+              <span className="tabular shrink-0 text-right">
+                <span className="flex items-center justify-end gap-0.5 text-[13px] font-semibold">
+                  <ArrowDownMini className="size-3.5" />
+                  {formatInt(lost)} lost
+                </span>
+                <span className="text-ui-fg-subtle block text-[11px]">{pct1(lost / target)} drop</span>
+              </span>
+            )}
+            <span className="tabular w-20 shrink-0 text-right">
+              <span className="block text-[15px] font-semibold">{formatShort(s.value)}</span>
+              <span className="text-ui-fg-subtle block text-[11px]">Target: {formatShort(target)}</span>
+            </span>
+            <span className="tabular text-ui-fg-on-color shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold" style={{ background: `color-mix(in srgb, ${color} 72%, black)` }}>
+              {vs}% vs target
             </span>
           </>
         )
+        const barClass = "flex min-w-[min(100%,440px)] items-center gap-3 rounded-md border px-3 py-2.5 text-left"
+        const barStyle = { width: `${width}%`, background: tint(color, 26), borderColor: tint(color, 55) }
         return (
-          <li key={s.name} className="flex w-full flex-col items-center">
-            {i > 0 && (
-              <div className="flex flex-col items-center py-1">
-                <span
-                  className="h-2.5 w-px"
-                  style={{ background: biggest ? tint(STATUS_COLORS.low, 45) : "var(--border-base)" }}
-                />
-                <span
-                  className="tabular flex items-center gap-1 text-[11px]"
-                  style={{ color: biggest ? STATUS_INK.low : "var(--fg-muted)", fontWeight: biggest ? 600 : 500 }}
-                >
-                  <ArrowDownMini className="size-3.5" />
-                  {formatInt(prev - s.value)} lost · {pct1(dropOf(vals, i))} drop
-                  {biggest && <span className="ml-1 rounded px-1.5 py-px text-[10px] uppercase" style={{ background: tint(STATUS_COLORS.low, 12, "transparent"), color: STATUS_INK.low }}>Biggest drop</span>}
-                </span>
-                <span className="h-2.5 w-px" style={{ background: "var(--border-base)" }} />
+          <li key={s.name} className="flex w-full justify-center">
+            {i === 0 ? (
+              // The first stage has no loss to export, so it isn't selectable.
+              <div className={barClass} style={barStyle}>
+                {content}
               </div>
+            ) : (
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={`${s.name}: ${formatShort(s.value)}, ${vs}% vs target, ${formatInt(lost)} lost`}
+                onClick={() => onSelect(i)}
+                className={clx(barClass, "outline-none transition-shadow focus-visible:shadow-borders-interactive-with-focus", on ? "shadow-borders-interactive-with-active" : "hover:shadow-elevation-card-hover")}
+                style={barStyle}
+              >
+                {content}
+              </button>
             )}
-            <div
-              className="flex min-w-[280px] items-center gap-3 rounded-xl border px-3.5 py-3"
-              style={{ width: `${width}%`, background: "var(--bg-base)", borderColor: biggest ? tint(STATUS_COLORS.low, 30, "transparent") : "var(--border-base)" }}
-            >
-              {body}
-            </div>
           </li>
         )
       })}
     </ol>
   )
+}
+
+/** CSV (opens in Excel) of records lost at `stage`, per block: entered from the previous stage minus converted. */
+function downloadLostRecords(data: CascadeBreakdown, program: Program, stages: Stage[], stage: number) {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
+  const from = stages[stage - 1]!.name
+  const to = stages[stage]!.name
+  const rows: (string | number)[][] = [["District", "Block", from, to, "Lost", "Conversion %"]]
+  for (const d of data.districts)
+    for (const b of d.blocks) rows.push([d.name, b.name, b.entered, b.converted, b.entered - b.converted, b.pct])
+  const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" })
+  const a = document.createElement("a")
+  a.href = URL.createObjectURL(blob)
+  a.download = `${program.label} - ${data.name} - lost at ${shortName(to)}.csv`.replace(/[\\/:*?"<>|]+/g, "-")
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  toast.success(`Downloaded lost records for ${rows.length - 1} blocks`)
 }
