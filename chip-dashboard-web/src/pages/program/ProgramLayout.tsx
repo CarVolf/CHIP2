@@ -22,6 +22,7 @@ export function ProgramLayout() {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* Card-style view tabs (label + short description); deliberately not pills. */}
       <nav aria-label="Programme views" className="flex flex-wrap gap-2">
         {PROGRAM_TABS.map((t) => (
           <NavLink
@@ -31,7 +32,7 @@ export function ProgramLayout() {
               clx(
                 "flex flex-col rounded-xl border px-3.5 py-2 text-left outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus",
                 isActive
-                  ? "border-chip-primary bg-chip-primary-50 text-chip-primary"
+                  ? "border-ui-border-interactive bg-ui-bg-highlight text-ui-fg-interactive"
                   : "border-ui-border-base bg-ui-bg-base text-ui-fg-base hover:bg-ui-bg-base-hover",
               )
             }

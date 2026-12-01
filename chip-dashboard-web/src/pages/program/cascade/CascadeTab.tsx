@@ -1,5 +1,6 @@
 import { ArrowDownMini, ChevronDown } from "@medusajs/icons"
-import { Button, DropdownMenu, Text, clx } from "@medusajs/ui"
+import { Text, clx } from "@medusajs/ui"
+import { DropdownMenu, Button } from "@/components/controls"
 import { useState } from "react"
 import { Card, ProgressBar, Segmented, STATUS_COLORS, STATUS_INK, tint } from "@/components/ui"
 import { useCascade, useMeta } from "@/lib/api"
@@ -10,7 +11,7 @@ import { useProgramCtx } from "../ProgramLayout"
 type Stage = { name: string; value: number }
 type Compare = "off" | "period" | "cascade"
 
-const CAT_COLORS = ["#3768B5", "#9333EA", "#0D9488"]
+const CAT_COLORS = ["var(--tag-blue-icon)", "var(--tag-purple-icon)", "var(--tag-green-icon)"]
 
 /** Stage tone vs the previous stage, as in the prototype: ≥90 on track, ≥70 attention. */
 const stageTone = (pct: number): ConversionStatus => (pct >= 90 ? "ok" : pct >= 70 ? "mid" : "low")
@@ -44,10 +45,10 @@ export function CascadeTab() {
   ]
 
   const summary = [
-    { c: "#3768B5", label: `Start · ${stages[0]!.name}`, value: formatShort(vals[0]!), note: `Stage 1 of ${stages.length}` },
-    { c: "#3D8C40", label: `End · ${stages[last]!.name}`, value: formatShort(vals[last]!), note: `Stage ${stages.length} of ${stages.length}` },
-    { c: "#9333EA", label: "Overall conversion", value: `${((vals[last]! / vals[0]!) * 100).toFixed(1)}%`, note: `${formatInt(vals[0]! - vals[last]!)} lost from start to end` },
-    { c: "#E42D23", label: "Biggest drop", value: pct1(dropOf(vals, big)), note: `${stages[big - 1]!.name} → ${stages[big]!.name}` },
+    { c: "var(--tag-blue-icon)", label: `Start · ${stages[0]!.name}`, value: formatShort(vals[0]!), note: `Stage 1 of ${stages.length}` },
+    { c: "var(--tag-green-icon)", label: `End · ${stages[last]!.name}`, value: formatShort(vals[last]!), note: `Stage ${stages.length} of ${stages.length}` },
+    { c: "var(--tag-purple-icon)", label: "Overall conversion", value: `${((vals[last]! / vals[0]!) * 100).toFixed(1)}%`, note: `${formatInt(vals[0]! - vals[last]!)} lost from start to end` },
+    { c: "var(--tag-red-icon)", label: "Biggest drop", value: pct1(dropOf(vals, big)), note: `${stages[big - 1]!.name} → ${stages[big]!.name}` },
   ]
 
   return (
@@ -72,7 +73,7 @@ export function CascadeTab() {
             </DropdownMenu.Trigger>
             <DropdownMenu.Content align="end">
               {program.cascadePeriods.map((p, i) => (
-                <DropdownMenu.Item key={p} onClick={() => setPeriod(i)} className={clx(i === period && "text-chip-primary font-medium")}>
+                <DropdownMenu.Item key={p} onClick={() => setPeriod(i)} className={clx(i === period && "text-ui-fg-interactive font-medium")}>
                   {p}
                 </DropdownMenu.Item>
               ))}
@@ -98,7 +99,7 @@ export function CascadeTab() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="flex flex-col self-stretch">
           <div className="flex items-center justify-between px-4 pb-2 pt-4">
-            <Text weight="plus" className="text-chip-primary">
+            <Text weight="plus" className="text-ui-fg-interactive">
               Graph Indicators
             </Text>
             <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-full px-2 py-0.5 text-xs">{program.cascades.length}</span>
@@ -143,7 +144,7 @@ export function CascadeTab() {
         </Card>
 
         <Card className="min-w-0 px-5 py-4">
-          <Text size="xsmall" weight="plus" className="text-chip-primary uppercase tracking-wider">
+          <Text size="xsmall" weight="plus" className="text-ui-fg-interactive uppercase tracking-wider">
             {program.label}
           </Text>
           <Text weight="plus" className="text-[16px]">

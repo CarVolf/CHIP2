@@ -1,4 +1,5 @@
-import { Alert, Button, Input, Label, Text } from "@medusajs/ui"
+import { Alert, Label, Text } from "@medusajs/ui"
+import { Button, Input } from "@/components/controls"
 import { useState, type FormEvent } from "react"
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 import { ApiError, useLogin, useMe } from "@/lib/api"
@@ -109,7 +110,7 @@ export function LoginPage() {
       <div className="border-ui-border-base mt-8 border-t pt-6 text-center">
         <Text size="small" className="text-ui-fg-subtle">
           New to CHIP 2.0?{" "}
-          <Link to="/register" className="text-chip-primary font-medium hover:underline">
+          <Link to="/register" className="text-ui-fg-interactive font-medium hover:underline">
             Request an account
           </Link>
         </Text>

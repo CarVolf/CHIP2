@@ -12,7 +12,8 @@ import {
   UserGroup,
   ListCheckbox,
 } from "@medusajs/icons"
-import { Button, Heading, Text, clx, toast } from "@medusajs/ui"
+import { Heading, Text, clx, toast } from "@medusajs/ui"
+import { Button } from "@/components/controls"
 import { useState } from "react"
 import { Link, useParams } from "react-router"
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
@@ -134,9 +135,9 @@ function Hero({ data }: { data: Overview }) {
           <div key={s.label}>
             <dt className="text-ui-fg-subtle text-xs">{s.label}</dt>
             <dd
-              className={clx("tabular mt-1 flex items-center gap-1.5 text-[22px] font-semibold", s.alert && "text-chip-error")}
+              className={clx("tabular mt-1 flex items-center gap-1.5 text-[22px] font-semibold", s.alert && "text-ui-fg-error")}
             >
-              {s.dot && <span className="bg-chip-success size-2 rounded-full" aria-hidden />}
+              {s.dot && <span className="bg-ui-tag-green-icon size-2 rounded-full" aria-hidden />}
               {s.value}
             </dd>
           </div>
@@ -147,15 +148,15 @@ function Hero({ data }: { data: Overview }) {
 }
 
 const STATUS_TONE: Record<ProgramCard["status"], string> = {
-  active: "var(--chip-success)",
-  approved: "var(--chip-success)",
-  pending: "var(--chip-warning)",
+  active: "var(--tag-green-icon)",
+  approved: "var(--tag-green-icon)",
+  pending: "var(--tag-orange-icon)",
 }
 
 function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
   const Icon = programIcon(p.key)
-  const tone = p.statusLabel === "Behind" ? "var(--chip-error)" : STATUS_TONE[p.status]
-  const ink = p.statusLabel === "Behind" ? "var(--chip-error)" : p.status === "pending" ? "var(--chip-warning-ink)" : "var(--chip-success)"
+  const tone = p.statusLabel === "Behind" ? "var(--tag-red-icon)" : STATUS_TONE[p.status]
+  const ink = p.statusLabel === "Behind" ? "var(--tag-red-icon)" : p.status === "pending" ? "var(--tag-orange-text)" : "var(--tag-green-icon)"
   return (
     <Card className="flex flex-col gap-3 border-l-[3px] p-4" style={{ borderLeftColor: p.color }}>
       <div className="flex items-start gap-3">
@@ -193,7 +194,7 @@ function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
         </Text>
         <Link
           to={`/${state}/programs/${p.key}`}
-          className="text-chip-primary inline-flex items-center gap-0.5 rounded text-xs font-medium hover:underline focus-visible:shadow-borders-interactive-with-focus outline-none"
+          className="text-ui-fg-interactive inline-flex items-center gap-0.5 rounded text-xs font-medium hover:underline focus-visible:shadow-borders-interactive-with-focus outline-none"
         >
           {p.cta}
           <ArrowRightMini />
@@ -204,7 +205,7 @@ function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
 }
 
 const QUICK_ICONS = [Plus, UserGroup, ListCheckbox, DocumentText, RocketLaunch, ArrowDownTray]
-const QUICK_COLORS = ["#3768B5", "#3D8C40", "#9333EA", "#606060", "#C95F2A", "#606060"]
+const QUICK_COLORS = ["var(--tag-blue-icon)", "var(--tag-green-icon)", "var(--tag-purple-icon)", "var(--fg-subtle)", "var(--tag-orange-icon)", "var(--fg-subtle)"]
 
 function QuickActions({ actions }: { actions: string[] }) {
   return (
@@ -271,7 +272,7 @@ function KpiCard({ k }: { k: Kpi }) {
   )
 }
 
-const INSIGHT_TONE = { good: "var(--chip-success)", info: "var(--chip-primary)", bad: "var(--chip-error)" }
+const INSIGHT_TONE = { good: "var(--tag-green-icon)", info: "var(--fg-interactive)", bad: "var(--tag-red-icon)" }
 
 function InsightsCard({ data }: { data: Overview }) {
   return (
@@ -279,7 +280,7 @@ function InsightsCard({ data }: { data: Overview }) {
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: tint("#9333EA", 12, "transparent"), color: "#9333EA" }}>
+            <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: tint("var(--tag-purple-icon)", 12, "transparent"), color: "var(--tag-purple-icon)" }}>
               <Sparkles />
             </span>
             Insights
@@ -332,14 +333,14 @@ function RegistrationsCard({ data }: { data: Overview }) {
           <AreaChart data={rows} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>
               <linearGradient id="reg-fill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#9333EA" stopOpacity={0.28} />
-                <stop offset="1" stopColor="#9333EA" stopOpacity={0} />
+                <stop offset="0" stopColor="var(--tag-purple-icon)" stopOpacity={0.28} />
+                <stop offset="1" stopColor="var(--tag-purple-icon)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} interval={1} />
             <YAxis hide domain={[100, "dataMax + 10"]} />
             <Tooltip {...chartTooltip} formatter={(v) => [`${v}K`, "Registered"]} />
-            <Area type="monotone" dataKey="value" stroke="#9333EA" strokeWidth={2} fill="url(#reg-fill)" />
+            <Area type="monotone" dataKey="value" stroke="var(--tag-purple-icon)" strokeWidth={2} fill="url(#reg-fill)" />
           </AreaChart>
         </ResponsiveContainer>
       </div>
@@ -374,9 +375,9 @@ function DiseaseYieldCard({ data }: { data: Overview }) {
 }
 
 const SEVERITY = {
-  critical: { color: "var(--chip-error)", icon: ExclamationCircle },
-  warning: { color: "var(--chip-warning)", icon: ExclamationCircle },
-  info: { color: "var(--chip-primary)", icon: InformationCircle },
+  critical: { color: "var(--tag-red-icon)", icon: ExclamationCircle },
+  warning: { color: "var(--tag-orange-icon)", icon: ExclamationCircle },
+  info: { color: "var(--fg-interactive)", icon: InformationCircle },
 }
 
 function AttentionCard({ data }: { data: Overview }) {
@@ -419,9 +420,9 @@ function CoverageTrendCard({ data }: { data: Overview }) {
             <CartesianGrid vertical={false} stroke="var(--border-base)" />
             <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} />
             <YAxis domain={[84, 96]} ticks={[84, 87, 90, 93, 96]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--fg-muted)" }} width={40} />
-            <ReferenceLine y={data.coverageTrend.target} stroke="var(--chip-success)" strokeDasharray="4 4" label={{ value: "Target", position: "insideTopRight", fill: "var(--chip-success)", fontSize: 11 }} />
+            <ReferenceLine y={data.coverageTrend.target} stroke="var(--tag-green-icon)" strokeDasharray="4 4" label={{ value: "Target", position: "insideTopRight", fill: "var(--tag-green-icon)", fontSize: 11 }} />
             <Tooltip {...chartTooltip} formatter={(v) => [`${Number(v).toFixed(1)}%`, "Coverage"]} />
-            <Line type="monotone" dataKey="value" stroke="#C95F2A" strokeWidth={2.2} dot={{ r: 2.5, fill: "#C95F2A" }} activeDot={{ r: 4 }} />
+            <Line type="monotone" dataKey="value" stroke="var(--tag-orange-icon)" strokeWidth={2.2} dot={{ r: 2.5, fill: "var(--tag-orange-icon)" }} activeDot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -443,8 +444,8 @@ function ActivityCard({ data }: { data: Overview }) {
       <CardHeader
         title="Recent activity"
         actions={
-          <span className="text-chip-success inline-flex items-center gap-1.5 text-xs font-medium">
-            <span className="bg-chip-success size-1.5 animate-pulse rounded-full" />
+          <span className="text-ui-tag-green-icon inline-flex items-center gap-1.5 text-xs font-medium">
+            <span className="bg-ui-tag-green-icon size-1.5 animate-pulse rounded-full" />
             Live
           </span>
         }

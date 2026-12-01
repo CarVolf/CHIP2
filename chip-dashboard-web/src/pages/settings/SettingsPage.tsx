@@ -32,7 +32,7 @@ export function SettingsPage() {
                 className={({ isActive }) =>
                   clx(
                     "flex items-start gap-3 rounded-lg px-3 py-2.5 outline-none transition-colors focus-visible:shadow-borders-interactive-with-focus",
-                    isActive ? "bg-chip-primary-50 text-chip-primary" : "hover:bg-ui-bg-base-hover",
+                    isActive ? "bg-ui-bg-highlight text-ui-fg-interactive" : "hover:bg-ui-bg-base-hover",
                   )
                 }
               >
@@ -43,8 +43,8 @@ export function SettingsPage() {
                 </span>
                 {badge ? (
                   <span
-                    className="tabular text-chip-error mt-0.5 rounded-full px-1.5 text-[11px] font-medium"
-                    style={{ background: "color-mix(in srgb, var(--chip-error) 12%, transparent)" }}
+                    className="tabular text-ui-fg-error mt-0.5 rounded-full px-1.5 text-[11px] font-medium"
+                    style={{ background: "color-mix(in srgb, var(--tag-red-icon) 12%, transparent)" }}
                     aria-label={`${badge} pending`}
                   >
                     {badge}

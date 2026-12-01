@@ -1,5 +1,5 @@
 import { Tools } from "@medusajs/icons"
-import { Button } from "@medusajs/ui"
+import { Button } from "@/components/controls"
 import { Link, useParams } from "react-router"
 import { usePageHeader } from "@/components/layout/AppShell"
 import { Card, EmptyState } from "@/components/ui"

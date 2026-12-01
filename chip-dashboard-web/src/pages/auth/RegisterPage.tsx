@@ -1,4 +1,5 @@
-import { Alert, Button, Input, Label, Select, Text, clx } from "@medusajs/ui"
+import { Alert, Label, Text, clx } from "@medusajs/ui"
+import { Button, Input, Select } from "@/components/controls"
 import { useMemo, useState, type FormEvent, type ReactNode } from "react"
 import { Link, Navigate } from "react-router"
 import { ErrorState, SkeletonBlock } from "@/components/ui"
@@ -174,7 +175,7 @@ export function RegisterPage() {
       <div className="border-ui-border-base mt-8 border-t pt-6 text-center">
         <Text size="small" className="text-ui-fg-subtle">
           Already have an account?{" "}
-          <Link to="/login" className="text-chip-primary font-medium hover:underline">
+          <Link to="/login" className="text-ui-fg-interactive font-medium hover:underline">
             Sign in
           </Link>
         </Text>
@@ -206,7 +207,7 @@ function Strength({ password, min }: { password: string; min: number }) {
   const n = password.length
   const level = n < min ? 0 : n < 14 ? 1 : n < 18 ? 2 : 3
   const labels = ["Too short", "OK", "Good", "Strong"]
-  const colors = ["var(--chip-error)", "var(--chip-warning)", "var(--chip-success)", "var(--chip-success)"]
+  const colors = ["var(--tag-red-icon)", "var(--tag-orange-icon)", "var(--tag-green-icon)", "var(--tag-green-icon)"]
   return (
     <div className="mt-1 flex items-center gap-2" aria-live="polite">
       <div className="flex flex-1 gap-1">
