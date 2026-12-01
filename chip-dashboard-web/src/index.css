@@ -5,12 +5,59 @@
 @tailwind utilities;
 
 /*
- * Stock Medusa UI theme. @medusajs/ui-preset injects every colour, shadow and
- * typography token (light on :root, dark on .dark), so nothing is overridden
- * here. Use the preset's ui-* utilities (text-ui-fg-interactive,
- * bg-ui-tag-green-icon…) or its CSS variables (var(--tag-red-icon)…) for colour.
+ * Medusa UI theme. @medusajs/ui-preset injects every colour, shadow and
+ * typography token (light on :root, dark on .dark). Use the preset's ui-*
+ * utilities (text-ui-fg-interactive, bg-ui-tag-green-icon…) or its CSS
+ * variables (var(--tag-red-icon)…) for colour.
+ *
+ * The only override is the brand primary, #3768B5: primary buttons, links,
+ * active/selected states (highlight) and focus rings. Greys, surfaces and
+ * status colours stay stock Medusa. These rules come after the preset's in
+ * the base layer, so they win at equal specificity.
  */
 @layer base {
+  :root {
+    --button-inverted: #3768b5;
+    --button-inverted-hover: #2c5391;
+    --button-inverted-pressed: #24467a;
+    --buttons-inverted: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #2c5391;
+    --buttons-inverted-focus: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #2c5391,
+      0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(55, 104, 181, 0.6);
+
+    --bg-interactive: #3768b5;
+    --fg-interactive: #3768b5;
+    --fg-interactive-hover: #2c5391;
+    --border-interactive: #3768b5;
+    --bg-highlight: #e7f0ff;
+    --bg-highlight-hover: #cbdeff;
+
+    --borders-focus: 0px 0px 0px 1px #ffffff, 0px 0px 0px 3px rgba(55, 104, 181, 0.6);
+    --borders-interactive-with-focus: 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #3768b5, 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(55, 104, 181, 0.5);
+    --borders-interactive-with-active: 0px 0px 0px 4px rgba(55, 104, 181, 0.2), 0px 0px 0px 1px #3768b5;
+    --borders-interactive-with-shadow: 0px 1px 2px 0px rgba(44, 83, 145, 0.4), 0px 0px 0px 1px #3768b5;
+  }
+
+  /* Dark: the button keeps #3768B5; text/links use a lighter tint of it for contrast. */
+  .dark {
+    --button-inverted: #3768b5;
+    --button-inverted-hover: #4677c4;
+    --button-inverted-pressed: #2c5391;
+    --buttons-inverted: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #2c5391, 0px 0px 1px 1.5px rgba(0, 0, 0, 0.24), 0px 2px 2px 0px rgba(0, 0, 0, 0.24);
+    --buttons-inverted-focus: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #2c5391, 0px 0px 0px 2px rgba(24, 24, 27, 1), 0px 0px 0px 4px rgba(107, 151, 220, 0.8);
+
+    --bg-interactive: #6b97dc;
+    --fg-interactive: #6b97dc;
+    --fg-interactive-hover: #8fb4e8;
+    --border-interactive: #6b97dc;
+    --bg-highlight: rgba(55, 104, 181, 0.2);
+    --bg-highlight-hover: rgba(55, 104, 181, 0.3);
+
+    --borders-focus: 0px 0px 0px 1px rgba(24, 24, 27, 1), 0px 0px 0px 3px rgba(107, 151, 220, 0.8);
+    --borders-interactive-with-focus: 0px 0px 0px 1px #6b97dc, 0px 0px 0px 2px rgba(24, 24, 27, 1), 0px 0px 0px 4px rgba(107, 151, 220, 0.7);
+    --borders-interactive-with-active: 0px 0px 0px 1px #6b97dc, 0px 0px 0px 4px rgba(107, 151, 220, 0.25);
+    --borders-interactive-with-shadow: 0px 0px 0px 1px #6b97dc;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
   }
