@@ -1,5 +1,6 @@
 import { ChevronLeftMini, XMarkMini } from "@medusajs/icons"
-import { Button, Input, Label, Select, Text, Textarea, toast } from "@medusajs/ui"
+import { Badge, Label, Text, Textarea, toast } from "@medusajs/ui"
+import { Button, IconButton, Input, Select } from "@/components/controls"
 import { useMemo, useState, type FormEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { Card, ErrorState, SkeletonBlock } from "@/components/ui"
@@ -79,13 +80,13 @@ export function AlertActionPage() {
       <form onSubmit={submit} noValidate>
         <div className="px-5 pb-3 pt-4">
           {typeof backTo === "string" ? (
-            <Link to={backTo} relative="path" className="text-chip-primary inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
+            <Link to={backTo} relative="path" className="text-ui-fg-interactive inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
               <ChevronLeftMini /> Back to drill-down
             </Link>
           ) : (
-            <button type="button" onClick={() => navigate(-1)} className="text-chip-primary inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
+            <Button type="button" size="small" variant="transparent" onClick={() => navigate(-1)} className="text-ui-fg-interactive -ml-2">
               <ChevronLeftMini /> Back
-            </button>
+            </Button>
           )}
           <Text weight="plus" className="mt-2 text-[18px]">
             Initiate action
@@ -155,11 +156,13 @@ export function AlertActionPage() {
               {types.length > 0 && (
                 <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Selected action types">
                   {types.map((t) => (
-                    <li key={t} className="bg-chip-primary-50 text-chip-primary inline-flex items-center gap-1 rounded-md py-0.5 pl-2 pr-1 text-xs font-medium">
-                      {t}
-                      <button type="button" onClick={() => setTypes(types.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="hover:bg-chip-primary/10 rounded">
-                        <XMarkMini />
-                      </button>
+                    <li key={t}>
+                      <Badge size="small" color="blue" className="gap-1 pr-0.5">
+                        {t}
+                        <IconButton type="button" size="2xsmall" variant="transparent" onClick={() => setTypes(types.filter((x) => x !== t))} aria-label={`Remove ${t}`}>
+                          <XMarkMini />
+                        </IconButton>
+                      </Badge>
                     </li>
                   ))}
                 </ul>

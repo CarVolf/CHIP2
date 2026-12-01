@@ -1,5 +1,6 @@
 import { ArrowDownTray, ChevronDown, ChevronLeftMini, ChevronRightMini, MapPin, Target, Users, ChartBar } from "@medusajs/icons"
-import { Button, IconButton, Table, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { Table, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { Button, IconButton } from "@/components/controls"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
@@ -9,7 +10,7 @@ import { formatInt, formatPct } from "@/lib/format"
 import type { IndicatorData, Program } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
 
-const GROUP_COLORS = ["#3768B5", "#3D8C40", "#E42D23", "#8A6D00", "#9333EA", "#C95F2A", "#056985"]
+const GROUP_COLORS = ["var(--tag-blue-icon)", "var(--tag-green-icon)", "var(--tag-red-icon)", "var(--tag-orange-text)", "var(--tag-purple-icon)", "var(--tag-orange-icon)", "var(--tag-blue-text)"]
 const STATUS_LABEL = { better: "Better", average: "Average", low: "Low" } as const
 const PAGE = 15
 
@@ -28,7 +29,7 @@ export function ProgramViewTab() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <Card className="self-start">
           <div className="flex items-center justify-between px-4 pb-2 pt-4">
-            <Text weight="plus" className="text-chip-primary">
+            <Text weight="plus" className="text-ui-fg-interactive">
               Indicators
             </Text>
             <span className="tabular bg-ui-bg-component text-ui-fg-subtle rounded-full px-2 py-0.5 text-xs">{total}</span>
@@ -88,7 +89,7 @@ export function ProgramViewTab() {
         <Card className="min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
             <div>
-              <Text size="xsmall" weight="plus" className="text-chip-primary uppercase tracking-wider">
+              <Text size="xsmall" weight="plus" className="text-ui-fg-interactive uppercase tracking-wider">
                 {data?.group ?? " "}
               </Text>
               <Text weight="plus" className="text-[17px]">
@@ -129,16 +130,16 @@ function StatCards({ data, program }: { data: IndicatorData; program: Program })
   const sum = t.a + t.b || 1
   const cards = sr
     ? [
-        { label: "Male Population", value: formatInt(t.a), bar: (t.a / sum) * 100, note: `${((t.a / sum) * 100).toFixed(1)}% of population`, c: "#3768B5", icon: Users },
-        { label: "Female Population", value: formatInt(t.b), bar: (t.b / sum) * 100, note: `${((t.b / sum) * 100).toFixed(1)}% of population`, c: "#9333EA", icon: Users },
-        { label: "Sex Ratio (F : M)", value: `${t.ratio ?? 0} : 1000`, bar: (t.ratio ?? 0) / 10, note: "Females per 1,000 males", c: "#3D8C40", icon: Target },
-        { label: "State Average", value: `${Math.round((t.average ?? 0) * 10)} : 1000`, bar: t.average ?? 0, note: "Mean of district ratios", c: "#DCB117", icon: ChartBar },
+        { label: "Male Population", value: formatInt(t.a), bar: (t.a / sum) * 100, note: `${((t.a / sum) * 100).toFixed(1)}% of population`, c: "var(--tag-blue-icon)", icon: Users },
+        { label: "Female Population", value: formatInt(t.b), bar: (t.b / sum) * 100, note: `${((t.b / sum) * 100).toFixed(1)}% of population`, c: "var(--tag-purple-icon)", icon: Users },
+        { label: "Sex Ratio (F : M)", value: `${t.ratio ?? 0} : 1000`, bar: (t.ratio ?? 0) / 10, note: "Females per 1,000 males", c: "var(--tag-green-icon)", icon: Target },
+        { label: "State Average", value: `${Math.round((t.average ?? 0) * 10)} : 1000`, bar: t.average ?? 0, note: "Mean of district ratios", c: "var(--tag-orange-icon)", icon: ChartBar },
       ]
     : [
-        { label: program.statLabels[0]!, value: formatInt(t.a), bar: t.pct ?? 0, note: `Across ${data.rows.length} districts`, c: "#3768B5", icon: Users },
-        { label: program.statLabels[1]!, value: formatInt(t.b), bar: 100, note: "Target baseline", c: "#9333EA", icon: Target },
-        { label: "Percentage", value: formatPct(t.pct ?? 0), bar: t.pct ?? 0, note: "Achieved against target", c: "#3D8C40", icon: ChartBar },
-        { label: "State Average", value: formatPct(t.average ?? 0), bar: t.average ?? 0, note: "Mean of district rates", c: "#DCB117", icon: ChartBar },
+        { label: program.statLabels[0]!, value: formatInt(t.a), bar: t.pct ?? 0, note: `Across ${data.rows.length} districts`, c: "var(--tag-blue-icon)", icon: Users },
+        { label: program.statLabels[1]!, value: formatInt(t.b), bar: 100, note: "Target baseline", c: "var(--tag-purple-icon)", icon: Target },
+        { label: "Percentage", value: formatPct(t.pct ?? 0), bar: t.pct ?? 0, note: "Achieved against target", c: "var(--tag-green-icon)", icon: ChartBar },
+        { label: "State Average", value: formatPct(t.average ?? 0), bar: t.average ?? 0, note: "Mean of district rates", c: "var(--tag-orange-icon)", icon: ChartBar },
       ]
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -223,7 +224,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
                         )
                       }
                     >
-                      <Target className="text-chip-primary" />
+                      <Target className="text-ui-fg-interactive" />
                     </IconButton>
                   </Tooltip>
                 </Table.Cell>

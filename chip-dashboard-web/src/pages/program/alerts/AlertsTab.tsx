@@ -7,7 +7,7 @@ import type { Alert } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
 
 const GROUP_ICONS = [ExclamationCircle, ExclamationCircle, Heart]
-const GROUP_COLORS = ["var(--chip-error)", "var(--chip-warning-ink)", "var(--chip-info)"]
+const GROUP_COLORS = ["var(--tag-red-icon)", "var(--tag-orange-text)", "var(--tag-blue-icon)"]
 
 export function AlertsTab() {
   const { program } = useProgramCtx()
@@ -36,8 +36,8 @@ export function AlertsTab() {
 }
 
 function AlertCard({ a }: { a: Alert }) {
-  const fg = a.bad ? "var(--chip-error)" : "var(--chip-warning-ink)"
-  const bg = a.bad ? tint("var(--chip-error)", 11, "transparent") : tint("var(--chip-warning)", 18, "transparent")
+  const fg = a.bad ? "var(--tag-red-icon)" : "var(--tag-orange-text)"
+  const bg = a.bad ? tint("var(--tag-red-icon)", 11, "transparent") : tint("var(--tag-orange-icon)", 18, "transparent")
   return (
     <Link
       to={String(a.index)}

@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss"
 import medusaPreset from "@medusajs/ui-preset"
 
+// Stock Medusa UI theme: all colours, shadows and type come from the preset.
 export default {
   presets: [medusaPreset],
   darkMode: "class",
@@ -8,21 +9,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Geist Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
-      },
-      colors: {
-        // CHIP brand + programme colours (from the Samasta prototype tokens)
-        chip: {
-          primary: "var(--chip-primary)",
-          "primary-hover": "var(--chip-primary-hover)",
-          "primary-50": "var(--chip-primary-50)",
-          success: "var(--chip-success)",
-          warning: "var(--chip-warning)",
-          "warning-ink": "var(--chip-warning-ink)",
-          error: "var(--chip-error)",
-          info: "var(--chip-info)",
-          canvas: "var(--chip-canvas)",
-        },
+        // Medusa's typeface; the preset names it but doesn't ship the files.
+        sans: ['"Inter Variable"', "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
     },
   },

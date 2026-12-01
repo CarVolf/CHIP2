@@ -1,10 +1,11 @@
 import { Text } from "@medusajs/ui"
 import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
-import { Card, CardHeader, Segmented } from "@/components/ui"
+import { Card, CardHeader, Segmented, tint } from "@/components/ui"
 import type { MetricKey, Overview } from "@/lib/types"
 
-// Sequential blue scale from the prototype (low → high coverage).
-const SCALE = ["#E7F0FF", "#CBDEFF", "#8FB4E8", "#5486C9", "#2C5391"]
+// Sequential scale (low → high coverage): Medusa blue mixed into the surface,
+// so it follows light/dark mode.
+const SCALE = [14, 30, 50, 72, 100].map((pct) => tint("var(--tag-blue-icon)", pct))
 
 const METRIC_TABS: { value: MetricKey; label: string }[] = [
   { value: "anc", label: "ANC4+" },
@@ -48,8 +49,8 @@ export function DistrictMetricPanel({ state, metric, onMetric }: { state: string
           }
         />
         <div className="flex flex-col gap-5">
-          <RankList title="Needs intervention" items={bottom} color="var(--chip-error)" low={low} high={high} />
-          <RankList title="Top performing" items={top} color="var(--chip-success)" low={low} high={high} />
+          <RankList title="Needs intervention" items={bottom} color="var(--tag-red-icon)" low={low} high={high} />
+          <RankList title="Top performing" items={top} color="var(--tag-green-icon)" low={low} high={high} />
         </div>
       </div>
     </Card>
