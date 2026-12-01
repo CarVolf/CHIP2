@@ -2,13 +2,14 @@ import { ArrowDownTray, ChevronLeftMini, Plus, Target } from "@medusajs/icons"
 import { Text, Tooltip, toast } from "@medusajs/ui"
 import { Button, IconButton, Input } from "@/components/controls"
 import { useMemo, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { Card, DeltaChip, ErrorState, ProgressBar, SkeletonBlock, tint } from "@/components/ui"
 import { useGeo, useMeta } from "@/lib/api"
 import { formatInt } from "@/lib/format"
 import type { GeoLevel } from "@/lib/types"
 import { NotFoundPage } from "../../ComingSoonPage"
 import { useProgramCtx } from "../ProgramLayout"
+import { InitiateActionModal, type ActionTarget } from "./AlertActionPage"
 
 type Sel = { division?: string; district?: string; block?: string; phc?: string }
 type Col = { key: keyof Sel; label: string; level: GeoLevel; color: string; empty: string }
@@ -23,11 +24,11 @@ const COLS: Col[] = [
 export function AlertDrillPage() {
   const { state, program } = useProgramCtx()
   const { alert: alertParam } = useParams()
-  const navigate = useNavigate()
   const { data: meta } = useMeta()
   const geo = useGeo(state)
   const [sel, setSel] = useState<Sel>({})
   const [q, setQ] = useState("")
+  const [actionFor, setActionFor] = useState<ActionTarget | null>(null)
 
   const alert = program.alertGroups.flatMap((g) => g.items).find((a) => String(a.index) === alertParam)
   const stateName = meta?.states.find((s) => s.key === state)?.name ?? "State"
@@ -72,14 +73,14 @@ export function AlertDrillPage() {
     setSel(next)
   }
 
-  const goAction = (name: string, level: GeoLevel, pct: number) =>
-    navigate(`../action?${new URLSearchParams({ name, level, value: `${pct}%`, indicator: alert.indicator, from: String(alert.index) })}`)
+  const goAction = (name: string, level: GeoLevel, pct: number) => setActionFor({ name, level, value: `${pct}%`, indicator: alert.indicator })
 
   const target = block ?? district ?? division
   const targetLevel: GeoLevel = block ? "Taluk" : district ? "District" : division ? "Division" : "State"
 
   return (
     <Card>
+      <InitiateActionModal target={actionFor} onClose={() => setActionFor(null)} />
       <div className="px-3 pb-3 pt-3">
         <Link to=".." relative="path" className="text-ui-fg-interactive inline-flex items-center gap-0.5 text-xs font-medium hover:underline">
           <ChevronLeftMini /> Back to alerts
