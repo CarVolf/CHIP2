@@ -1,7 +1,8 @@
-import { ArrowRightOnRectangle, EllipsisHorizontal, SidebarLeft } from "@medusajs/icons"
-import { Avatar, Text, Tooltip, clx, toast } from "@medusajs/ui"
+import { ArrowRightOnRectangle, EllipsisHorizontal, SidebarLeft, XMark } from "@medusajs/icons"
+import { Avatar, Drawer, Text, Tooltip, clx, toast } from "@medusajs/ui"
 import { DropdownMenu, IconButton } from "@/components/controls"
-import { NavLink, useNavigate, useParams } from "react-router"
+import { useEffect, type ReactNode } from "react"
+import { NavLink, useLocation, useNavigate, useParams } from "react-router"
 import { useAdminUsers, useLogout, useMe, useMeta, useOpenActionCount } from "@/lib/api"
 import { ADMINISTRATION, DashboardIcon, OPERATIONS, PROGRAM_ORDER, programIcon, type Icon } from "@/lib/nav"
 
@@ -67,7 +68,65 @@ function Section({ label, collapsed }: { label: string; collapsed: boolean }) {
   )
 }
 
+/** Fixed sidebar from the md breakpoint up; on phones MobileSidebar replaces it. */
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  return (
+    <aside
+      className={clx(
+        "bg-ui-bg-base border-ui-border-base sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-[width] duration-200 md:flex",
+        collapsed ? "w-[64px]" : "w-[232px]",
+      )}
+      aria-label="Main navigation"
+    >
+      <SidebarContent
+        collapsed={collapsed}
+        control={
+          <IconButton size="small" variant="transparent" onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            <SidebarLeft />
+          </IconButton>
+        }
+      />
+    </aside>
+  )
+}
+
+/** The same navigation as a slide-out menu, for phones. Closes when a page is chosen. */
+export function MobileSidebar({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { pathname } = useLocation()
+  useEffect(() => onOpenChange(false), [pathname, onOpenChange])
+  // Close it if the window grows past the breakpoint where the fixed sidebar appears.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 768px)")
+    const close = () => wide.matches && onOpenChange(false)
+    wide.addEventListener("change", close)
+    return () => wide.removeEventListener("change", close)
+  }, [onOpenChange])
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer.Content
+        aria-describedby={undefined}
+        overlayProps={{ className: "z-50" }}
+        className="data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 right-auto z-50 w-[280px] max-w-[85vw] rounded-none border-y-0 border-l-0 max-sm:inset-x-auto max-sm:left-0 max-sm:w-[280px]"
+      >
+        <Drawer.Title className="sr-only">Main navigation</Drawer.Title>
+        <SidebarContent
+          collapsed={false}
+          onNavigate={() => onOpenChange(false)}
+          control={
+            <Drawer.Close asChild>
+              <IconButton size="small" variant="transparent" aria-label="Close menu">
+                <XMark />
+              </IconButton>
+            </Drawer.Close>
+          }
+        />
+      </Drawer.Content>
+    </Drawer>
+  )
+}
+
+function SidebarContent({ collapsed, control, onNavigate }: { collapsed: boolean; control: ReactNode; onNavigate?: () => void }) {
   const { state = "rajasthan" } = useParams()
   const { data: meta } = useMeta()
   const st = meta?.states.find((s) => s.key === state)
@@ -79,13 +138,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const programs = PROGRAM_ORDER.map((k) => meta?.programs.find((p) => p.key === k)).filter((p) => !!p)
 
   return (
-    <aside
-      className={clx(
-        "bg-ui-bg-base border-ui-border-base sticky top-0 flex h-screen shrink-0 flex-col border-r transition-[width] duration-200",
-        collapsed ? "w-[64px]" : "w-[232px]",
-      )}
-      aria-label="Main navigation"
-    >
+    <>
       <div className={clx("flex h-16 items-center gap-2.5 px-3", collapsed && "justify-center")}>
         {!collapsed && (
           <>
@@ -104,12 +157,11 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             </div>
           </>
         )}
-        <IconButton size="small" variant="transparent" onClick={onToggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
-          <SidebarLeft />
-        </IconButton>
+        {control}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+      {/* Also close on a click on the current page's link, which doesn't navigate. */}
+      <nav onClick={(e) => (e.target as Element).closest("a") && onNavigate?.()} className="flex-1 overflow-y-auto px-2.5 pb-4">
         <Item to={`/${state}`} end label="Dashboard" icon={DashboardIcon} collapsed={collapsed} />
         <Section label="Programs" collapsed={collapsed} />
         {programs.map((p) => (
@@ -133,7 +185,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       </nav>
 
       <UserMenu collapsed={collapsed} />
-    </aside>
+    </>
   )
 }
 
@@ -182,7 +234,7 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
           )}
         </button>
       </DropdownMenu.Trigger>
-      <DropdownMenu.Content side="top" align="start" className="min-w-[220px]">
+      <DropdownMenu.Content side="top" align="start" className="z-50 min-w-[220px]">
         <div className="px-2 py-1.5">
           <Text size="small" weight="plus" className="truncate">
             {me.name}

@@ -124,7 +124,7 @@ export function ActionTrackerPage() {
                     <Table.HeaderCell>Geography</Table.HeaderCell>
                     <Table.HeaderCell>Responsible · Action</Table.HeaderCell>
                     <Table.HeaderCell>{view === "done" ? "Closed by" : "Raised by"}</Table.HeaderCell>
-                    <Table.HeaderCell className="bg-ui-bg-subtle sticky right-0" aria-label="Change status" />
+                    <Table.HeaderCell className="bg-ui-bg-subtle right-0 md:sticky" aria-label="Change status" />
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -192,7 +192,7 @@ function ActionRow({ a, program, overdue, state, editable }: { a: Action; progra
           <TwoLines main={a.createdBy.name} sub={dateFmt.format(new Date(a.createdAt))} />
         )}
       </Table.Cell>
-      <Table.Cell className="bg-ui-bg-base sticky right-0 py-2 text-right">
+      <Table.Cell className="bg-ui-bg-base right-0 py-2 text-right md:sticky">
         {editable && (
           <Button size="small" variant="secondary" className="whitespace-nowrap" onClick={change} isLoading={setStatus.isPending} aria-label={`${done ? "Reopen" : "Mark done"}: ${a.indicator}, ${a.geography.name}`}>
             {done ? "Reopen" : "Mark done"}
