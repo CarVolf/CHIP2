@@ -155,10 +155,17 @@ func (p *Postgres) ReviewUser(ctx context.Context, id int64, status Status, role
 		WHERE id = $1 RETURNING `+userCols, id, string(status), role, reviewer))
 }
 
-func (p *Postgres) RecordLoginFailure(ctx context.Context, id int64, maxFailures int, lockUntil time.Time) error {
-	_, err := p.pool.Exec(ctx, `UPDATE users SET failed_logins = failed_logins + 1,
-		locked_until = CASE WHEN failed_logins + 1 >= $2 THEN $3 ELSE locked_until END,
-		updated_at = now() WHERE id = $1`, id, maxFailures, lockUntil)
+func (p *Postgres) RecordLoginFailure(ctx context.Context, id int64, maxFailures int, now, lockUntil time.Time) error {
+	// One statement, so concurrent failures are all counted. An expired lock
+	// is cleared and the count restarts; otherwise the first mistake after a
+	// lock would lock the account again.
+	_, err := p.pool.Exec(ctx, `UPDATE users SET
+		failed_logins = CASE WHEN locked_until <= $4 THEN 1 ELSE failed_logins + 1 END,
+		locked_until = CASE
+			WHEN (CASE WHEN locked_until <= $4 THEN 1 ELSE failed_logins + 1 END) >= $2 THEN $3::timestamptz
+			WHEN locked_until <= $4 THEN NULL
+			ELSE locked_until END,
+		updated_at = now() WHERE id = $1`, id, maxFailures, lockUntil, now)
 	return err
 }
 

@@ -73,15 +73,39 @@ func TestPostgresStore(t *testing.T) {
 	}
 
 	// Lockout after N failures.
-	lock := time.Now().Add(LockoutDuration)
+	failAt := time.Now()
+	lock := failAt.Add(LockoutDuration)
 	for i := 0; i < MaxFailedLogins; i++ {
-		if err := db.RecordLoginFailure(ctx, user.ID, MaxFailedLogins, lock); err != nil {
+		if err := db.RecordLoginFailure(ctx, user.ID, MaxFailedLogins, failAt, lock); err != nil {
 			t.Fatal(err)
 		}
 	}
 	got, _ = db.UserByID(ctx, user.ID)
 	if got.failedLogins != MaxFailedLogins || got.lockedUntil == nil {
 		t.Fatalf("after failures: failed=%d locked=%v", got.failedLogins, got.lockedUntil)
+	}
+
+	// Once the lock has expired, counting starts again from one…
+	later := lock.Add(time.Minute)
+	fail := func() *User {
+		t.Helper()
+		if err := db.RecordLoginFailure(ctx, user.ID, MaxFailedLogins, later, later.Add(LockoutDuration)); err != nil {
+			t.Fatal(err)
+		}
+		u, err := db.UserByID(ctx, user.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+	for i := 1; i < MaxFailedLogins; i++ {
+		if got = fail(); got.failedLogins != i || got.lockedUntil != nil {
+			t.Fatalf("failure %d after expiry: failed=%d locked=%v", i, got.failedLogins, got.lockedUntil)
+		}
+	}
+	// …and a full run of failures locks it again.
+	if got = fail(); got.failedLogins != MaxFailedLogins || got.lockedUntil == nil || !got.lockedUntil.After(later) {
+		t.Fatalf("second lockout: failed=%d locked=%v", got.failedLogins, got.lockedUntil)
 	}
 
 	// Approval clears the lock and confirms the role.

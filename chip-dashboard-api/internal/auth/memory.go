@@ -91,10 +91,13 @@ func (m *Memory) ReviewUser(_ context.Context, id int64, status Status, role str
 	return clone(u), nil
 }
 
-func (m *Memory) RecordLoginFailure(_ context.Context, id int64, maxFailures int, lockUntil time.Time) error {
+func (m *Memory) RecordLoginFailure(_ context.Context, id int64, maxFailures int, now, lockUntil time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if u, ok := m.users[id]; ok {
+		if u.lockedUntil != nil && !now.Before(*u.lockedUntil) {
+			u.failedLogins, u.lockedUntil = 0, nil
+		}
 		u.failedLogins++
 		if u.failedLogins >= maxFailures {
 			t := lockUntil
