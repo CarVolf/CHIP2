@@ -2,8 +2,10 @@ package store
 
 import (
 	"context"
+	"errors"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -25,26 +27,66 @@ func (p *Postgres) CreateAction(ctx context.Context, a Action) (Action, error) {
 	return a, nil
 }
 
+const selectActions = `SELECT a.id, a.state_key, a.program, a.indicator, a.geography_name, a.geography_level, a.geography_value,
+		to_char(a.initiated_on, 'YYYY-MM-DD'), to_char(a.expected_by, 'YYYY-MM-DD'), a.target, a.responsible, a.types, a.other_text,
+		a.status, u.id, u.name, a.created_at, c.id, c.name, a.closed_at
+	FROM actions a JOIN users u ON u.id = a.created_by LEFT JOIN users c ON c.id = a.closed_by `
+
+func scanAction(row pgx.Row) (Action, error) {
+	var a Action
+	var closerID *int64
+	var closerName *string
+	err := row.Scan(&a.ID, &a.State, &a.Program, &a.Indicator, &a.Geography.Name, &a.Geography.Level, &a.Geography.Value,
+		&a.InitiatedOn, &a.ExpectedBy, &a.Target, &a.Responsible, &a.Types, &a.OtherText,
+		&a.Status, &a.CreatedBy.ID, &a.CreatedBy.Name, &a.CreatedAt, &closerID, &closerName, &a.ClosedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Action{}, ErrNotFound
+	}
+	if err != nil {
+		return Action{}, err
+	}
+	a.CreatedAt = a.CreatedAt.UTC()
+	if closerID != nil && closerName != nil {
+		a.ClosedBy = &Creator{ID: *closerID, Name: *closerName}
+	}
+	if a.ClosedAt != nil {
+		t := a.ClosedAt.UTC()
+		a.ClosedAt = &t
+	}
+	return a, nil
+}
+
 func (p *Postgres) ListActions(ctx context.Context, state string) ([]Action, error) {
-	rows, err := p.pool.Query(ctx, `SELECT a.id, a.state_key, a.program, a.indicator, a.geography_name, a.geography_level, a.geography_value,
-			to_char(a.initiated_on, 'YYYY-MM-DD'), to_char(a.expected_by, 'YYYY-MM-DD'), a.target, a.responsible, a.types, a.other_text,
-			a.status, u.id, u.name, a.created_at
-		FROM actions a JOIN users u ON u.id = a.created_by
-		WHERE a.state_key = $1 ORDER BY a.created_at DESC, a.id LIMIT $2`, state, MaxListed)
+	rows, err := p.pool.Query(ctx, selectActions+`WHERE a.state_key = $1
+		ORDER BY a.status = 'open' DESC, a.created_at DESC, a.id LIMIT $2`, state, MaxListed)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []Action{}
 	for rows.Next() {
-		var a Action
-		if err := rows.Scan(&a.ID, &a.State, &a.Program, &a.Indicator, &a.Geography.Name, &a.Geography.Level, &a.Geography.Value,
-			&a.InitiatedOn, &a.ExpectedBy, &a.Target, &a.Responsible, &a.Types, &a.OtherText,
-			&a.Status, &a.CreatedBy.ID, &a.CreatedBy.Name, &a.CreatedAt); err != nil {
+		a, err := scanAction(rows)
+		if err != nil {
 			return nil, err
 		}
-		a.CreatedAt = a.CreatedAt.UTC()
 		out = append(out, a)
 	}
 	return out, rows.Err()
+}
+
+func (p *Postgres) Action(ctx context.Context, state, id string) (Action, error) {
+	return scanAction(p.pool.QueryRow(ctx, selectActions+`WHERE a.state_key = $1 AND a.id = $2`, state, id))
+}
+
+func (p *Postgres) SetActionStatus(ctx context.Context, state, id, status string, by Creator, at time.Time) (Action, error) {
+	var closedBy *int64
+	var closedAt *time.Time
+	if status == StatusDone {
+		closedBy, closedAt = &by.ID, &at
+	}
+	if _, err := p.pool.Exec(ctx, `UPDATE actions SET status = $3, closed_by = $4, closed_at = $5
+		WHERE state_key = $1 AND id = $2 AND status <> $3`, state, id, status, closedBy, closedAt); err != nil {
+		return Action{}, err
+	}
+	return p.Action(ctx, state, id)
 }

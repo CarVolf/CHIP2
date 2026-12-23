@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -644,4 +645,39 @@ func (s *Server) handleListActions(w http.ResponseWriter, r *http.Request, sc st
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"actions": list})
+}
+
+// handleActionStatus marks an action done or reopens it. Allowed for the
+// person who raised it and for State Admins (requireUser has already checked
+// that the user belongs to the state).
+func (s *Server) handleActionStatus(w http.ResponseWriter, r *http.Request, sc stateCtx) {
+	var req struct {
+		Status string `json:"status"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	if req.Status != store.StatusOpen && req.Status != store.StatusDone {
+		writeError(w, http.StatusBadRequest, "invalid_status", "status must be open or done")
+		return
+	}
+	id, u := r.PathValue("id"), currentUser(r)
+	a, err := s.store.Action(r.Context(), sc.key, id)
+	if err == nil && a.CreatedBy.ID != u.ID && !u.IsAdmin() {
+		writeError(w, http.StatusForbidden, "forbidden", "only the person who raised this action or a State Admin can change it")
+		return
+	}
+	if err == nil {
+		a, err = s.store.SetActionStatus(r.Context(), sc.key, id, req.Status, store.Creator{ID: u.ID, Name: u.Name}, time.Now())
+	}
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		writeError(w, http.StatusNotFound, "not_found", "no such action")
+	case err != nil:
+		s.log.Error("set action status", "err", err)
+		writeError(w, http.StatusInternalServerError, "internal", "could not update the action")
+	default:
+		s.log.Info("action status set", "user_id", u.ID, "action_id", a.ID, "status", a.Status)
+		writeJSON(w, http.StatusOK, a)
+	}
 }

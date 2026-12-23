@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type {
   Action,
+  ActionStatus,
   AuthOptions,
   Registration,
   User,
@@ -93,6 +94,9 @@ export const api = {
   createAction: (state: string, input: ActionInput) =>
     request<Action>(`/api/v1/states/${enc(state)}/actions`, { method: "POST", body: JSON.stringify(input) }),
 
+  setActionStatus: (state: string, id: string, status: ActionStatus) =>
+    request<Action>(`/api/v1/states/${enc(state)}/actions/${enc(id)}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+
   // Auth
   me: async (signal?: AbortSignal): Promise<User | null> => {
     try {
@@ -162,7 +166,7 @@ export const useTrend = (state: string, program: string, range: TrendRange, geo:
     placeholderData: keepPreviousData,
   })
 
-/** The API returns at most this many actions, newest first (store.MaxListed). */
+/** The API returns at most this many actions, open ones first (store.MaxListed). */
 export const MAX_ACTIONS = 500
 
 export const useActions = (state: string, opts?: { refetchOnMount?: "always" }) =>
@@ -173,7 +177,15 @@ export const useOpenActionCount = (state: string): string | undefined => {
   const { data } = useActions(state)
   if (!data) return undefined
   const open = data.filter((a) => a.status === "open").length
-  return data.length >= MAX_ACTIONS ? `${open}+` : String(open)
+  return open >= MAX_ACTIONS ? `${open}+` : String(open)
+}
+
+export const useSetActionStatus = (state: string) => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: ActionStatus }) => api.setActionStatus(state, id, status),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["actions", state] }),
+  })
 }
 
 export const useCreateAction = (state: string) => {

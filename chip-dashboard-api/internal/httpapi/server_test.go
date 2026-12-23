@@ -206,6 +206,40 @@ func TestCreateAndListActions(t *testing.T) {
 	}
 }
 
+func TestCloseAndReopenAction(t *testing.T) {
+	h := newTestServer(t)
+	raiser := h.sessionFor(t, "raiser@rj.gov.in", "Program Officer", "rajasthan", auth.StatusActive)
+	colleague := h.sessionFor(t, "other@rj.gov.in", "Program Officer", "rajasthan", auth.StatusActive)
+	otherState := h.sessionFor(t, "admin@ka.gov.in", auth.AdminRole, "karnataka", auth.StatusActive)
+	_, created := doAs(t, h, raiser, http.MethodPost, "/api/v1/states/rajasthan/actions", validAction)
+	path := "/api/v1/states/rajasthan/actions/" + created["id"].(string) + "/status"
+
+	for _, c := range []struct {
+		name, token, path, body string
+		code                    int
+		status                  string
+	}{
+		{"signed out", "", path, `{"status":"done"}`, http.StatusUnauthorized, ""},
+		{"colleague", colleague, path, `{"status":"done"}`, http.StatusForbidden, ""},
+		{"other state's admin", otherState, path, `{"status":"done"}`, http.StatusForbidden, ""},
+		{"via own state", otherState, strings.Replace(path, "rajasthan", "karnataka", 1), `{"status":"done"}`, http.StatusNotFound, ""},
+		{"bad status", raiser, path, `{"status":"gone"}`, http.StatusBadRequest, ""},
+		{"unknown action", raiser, "/api/v1/states/rajasthan/actions/act_nope/status", `{"status":"done"}`, http.StatusNotFound, ""},
+		{"raiser closes", raiser, path, `{"status":"done"}`, http.StatusOK, "done"},
+		{"colleague can't reopen", colleague, path, `{"status":"open"}`, http.StatusForbidden, ""},
+		{"admin reopens", h.token, path, `{"status":"open"}`, http.StatusOK, "open"},
+		{"admin closes", h.token, path, `{"status":"done"}`, http.StatusOK, "done"},
+	} {
+		rec, body := doAs(t, h, c.token, http.MethodPost, c.path, c.body)
+		if rec.Code != c.code || (c.status != "" && body["status"] != c.status) {
+			t.Errorf("%s = %d %v, want %d %s", c.name, rec.Code, body, c.code, c.status)
+		}
+		if _, closed := body["closedBy"]; closed != (c.status == "done") {
+			t.Errorf("%s: closedBy present = %v", c.name, closed)
+		}
+	}
+}
+
 func TestCreateActionValidation(t *testing.T) {
 	h := newTestServer(t)
 	bad := map[string]string{

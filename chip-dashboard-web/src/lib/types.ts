@@ -131,7 +131,8 @@ export type ActionInput = {
   types: string[]
   otherText: string
 }
-export type Action = ActionInput & { id: string; state: string; status: string; createdBy: { id: number; name: string }; createdAt: string }
+export type Action = ActionInput & { id: string; state: string; status: ActionStatus; createdBy: { id: number; name: string }; createdAt: string; closedBy?: { id: number; name: string }; closedAt?: string }
+export type ActionStatus = "open" | "done"
 
 export type Boundaries = {
   state: string

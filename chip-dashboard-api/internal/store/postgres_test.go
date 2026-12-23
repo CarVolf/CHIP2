@@ -2,8 +2,10 @@ package store
 
 import (
 	"context"
+	"errors"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/auth"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/db/dbtest"
@@ -46,6 +48,27 @@ func TestPostgresActions(t *testing.T) {
 	}
 	if got, err := NewPostgres(pool).ListActions(ctx, "maharashtra"); err != nil || got == nil || len(got) != 0 {
 		t.Errorf("empty state = %v, %v; want an empty, non-nil list", got, err)
+	}
+
+	// Closing records who and when; repeating it changes nothing.
+	st := NewPostgres(pool)
+	at := time.Date(2026, 12, 23, 9, 0, 0, 0, time.UTC)
+	want := second
+	want.Status, want.ClosedBy, want.ClosedAt = StatusDone, &Creator{ID: u.ID, Name: "Asha"}, &at
+	for _, when := range []time.Time{at, at.Add(time.Hour)} {
+		if got, err := st.SetActionStatus(ctx, "rajasthan", second.ID, StatusDone, Creator{ID: u.ID}, when); err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("close = %+v, %v; want %+v", got, err, want)
+		}
+	}
+	// Open actions are listed before done ones, even if older.
+	if got, err := st.ListActions(ctx, "rajasthan"); err != nil || !reflect.DeepEqual(got, []Action{first, want}) {
+		t.Fatalf("list after closing = %+v, %v", got, err)
+	}
+	if got, err := st.SetActionStatus(ctx, "rajasthan", second.ID, StatusOpen, Creator{ID: u.ID}, at); err != nil || !reflect.DeepEqual(got, second) {
+		t.Fatalf("reopen = %+v, %v; want %+v", got, err, second)
+	}
+	if _, err := st.SetActionStatus(ctx, "karnataka", second.ID, StatusDone, Creator{ID: u.ID}, at); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("closing through another state = %v, want ErrNotFound", err)
 	}
 
 	in.CreatedBy.ID = u.ID + 999

@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"sort"
 	"sync"
 	"time"
@@ -32,7 +33,18 @@ type Action struct {
 	Status      string    `json:"status"`
 	CreatedBy   Creator   `json:"createdBy"`
 	CreatedAt   time.Time `json:"createdAt"`
+	// Set while the action is done.
+	ClosedBy *Creator   `json:"closedBy,omitempty"`
+	ClosedAt *time.Time `json:"closedAt,omitempty"`
 }
+
+// Action statuses.
+const (
+	StatusOpen = "open"
+	StatusDone = "done"
+)
+
+var ErrNotFound = errors.New("action not found")
 
 type Creator struct {
 	ID   int64  `json:"id"`
@@ -41,9 +53,15 @@ type Creator struct {
 
 type Store interface {
 	CreateAction(ctx context.Context, a Action) (Action, error)
-	// ListActions returns a state's most recent actions, newest first, up to
-	// MaxListed.
+	// ListActions returns a state's actions, open ones first and then newest
+	// first, up to MaxListed.
 	ListActions(ctx context.Context, state string) ([]Action, error)
+	// Action returns one of a state's actions, or ErrNotFound.
+	Action(ctx context.Context, state, id string) (Action, error)
+	// SetActionStatus marks an action done (recording by and at) or open
+	// again. Setting the status it already has changes nothing, so a repeated
+	// request keeps the original closer.
+	SetActionStatus(ctx context.Context, state, id, status string, by Creator, at time.Time) (Action, error)
 }
 
 const MaxListed = 500
@@ -52,7 +70,7 @@ const MaxListed = 500
 // the microseconds Postgres keeps, so a created action equals a listed one.
 func prepare(a Action, now time.Time) Action {
 	a.ID = newID()
-	a.Status = "open"
+	a.Status = StatusOpen
 	a.CreatedAt = now.UTC().Truncate(time.Microsecond)
 	a.Types = append([]string(nil), a.Types...)
 	return a
@@ -100,6 +118,42 @@ func (m *Memory) ListActions(_ context.Context, state string) ([]Action, error) 
 			out = append(out, a)
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
+	sort.SliceStable(out, func(i, j int) bool {
+		if oi, oj := out[i].Status == StatusOpen, out[j].Status == StatusOpen; oi != oj {
+			return oi
+		}
+		return out[i].CreatedAt.After(out[j].CreatedAt)
+	})
 	return out[:min(len(out), MaxListed)], nil
+}
+
+func (m *Memory) Action(_ context.Context, state, id string) (Action, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for _, a := range m.actions {
+		if a.State == state && a.ID == id {
+			return a, nil
+		}
+	}
+	return Action{}, ErrNotFound
+}
+
+func (m *Memory) SetActionStatus(_ context.Context, state, id, status string, by Creator, at time.Time) (Action, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i := range m.actions {
+		a := &m.actions[i]
+		if a.State != state || a.ID != id {
+			continue
+		}
+		if a.Status != status {
+			a.Status, a.ClosedBy, a.ClosedAt = status, nil, nil
+			if status == StatusDone {
+				at = at.UTC().Truncate(time.Microsecond)
+				a.ClosedBy, a.ClosedAt = &by, &at
+			}
+		}
+		return *a, nil
+	}
+	return Action{}, ErrNotFound
 }
