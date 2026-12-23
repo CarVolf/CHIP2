@@ -4,7 +4,6 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@ta
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { RouterProvider } from "react-router"
-import { FiscalYearProvider } from "./components/layout/fiscal-year"
 import { ApiError } from "./lib/api"
 import { router } from "./router"
 
@@ -35,10 +34,8 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={200}>
-        <FiscalYearProvider>
-          <RouterProvider router={router} />
-          <Toaster />
-        </FiscalYearProvider>
+        <RouterProvider router={router} />
+        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   </StrictMode>,

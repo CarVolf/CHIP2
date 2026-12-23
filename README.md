@@ -71,7 +71,7 @@ Because they are 2011 boundaries, Palghar (formed in 2014) appears as part of Th
 
 Done:
 
-- App shell: sidebar (collapsible), top bar with state switcher (Rajasthan, Karnataka, Maharashtra), financial year, notifications, light/dark mode and export menu.
+- App shell: sidebar (collapsible), top bar with state switcher (Rajasthan, Karnataka, Maharashtra), notifications, light/dark mode and export menu.
 - **State Health Overview**: programme status, quick actions, KPIs, district performance map by ANC4+ / immunization / NCD, insights, registrations, NCD yield, attention queue, coverage trend, recent activity.
 - **Programme dashboards** for all 8 programmes:
   - Program View: indicator rail, stat cards, district map and district table (paginated, CSV download).
@@ -86,4 +86,5 @@ The API serves sample data ported from the prototype. The web app labels it (a n
 Not yet:
 
 - Other modules (Incentives, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
+- The financial year selector and the Cascade View period selector are left out until the API has figures for more than one period.
 - PNG/PDF export, global search and quick actions show a "coming soon" toast.

@@ -1,4 +1,4 @@
-import { ArrowDownTray, BellAlert, Calendar, ChevronDown, Map, Moon, Sun } from "@medusajs/icons"
+import { ArrowDownTray, BellAlert, ChevronDown, Map, Moon, Sun } from "@medusajs/icons"
 import { Kbd, Popover, Text, toast } from "@medusajs/ui"
 import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -6,7 +6,6 @@ import { useLocation, useNavigate, useParams } from "react-router"
 import { useMeta, useNotifications } from "@/lib/api"
 import { useIsSampleData } from "@/components/SampleDataNotice"
 import { useTheme } from "@/lib/theme"
-import { useFiscalYear } from "./fiscal-year"
 
 export function Topbar({ title, sub }: { title: string; sub?: string }) {
   const { state = "rajasthan" } = useParams()
@@ -14,7 +13,6 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
   const { pathname } = useLocation()
   const { data: meta } = useMeta()
   const { theme, toggle } = useTheme()
-  const { fy, setFy, options: fyOptions } = useFiscalYear()
   const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -79,28 +77,6 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
                 <DropdownMenu.RadioItem key={s.key} value={s.key}>
                   {s.name}
                   <span className="text-ui-fg-muted txt-compact-xsmall ml-auto pl-4">{s.districts} districts</span>
-                </DropdownMenu.RadioItem>
-              ))}
-            </DropdownMenu.RadioGroup>
-          </DropdownMenu.Content>
-        </DropdownMenu>
-
-        <DropdownMenu>
-          <DropdownMenu.Trigger asChild>
-            <Button variant="secondary" size="small" aria-label={`Financial year: ${fy.label}`}>
-              <Calendar />
-              <span className="tabular">
-                {fy.label} · {fy.quarter}
-              </span>
-              <ChevronDown className="text-ui-fg-muted" />
-            </Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end" className="min-w-[200px]">
-            <DropdownMenu.Label>Financial year</DropdownMenu.Label>
-            <DropdownMenu.RadioGroup value={String(fy.start)} onValueChange={(v) => setFy(Number(v))}>
-              {fyOptions.map((o) => (
-                <DropdownMenu.RadioItem key={o.start} value={String(o.start)}>
-                  {o.label}
                 </DropdownMenu.RadioItem>
               ))}
             </DropdownMenu.RadioGroup>
