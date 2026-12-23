@@ -20,6 +20,7 @@ import (
 
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/auth"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/config"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/db"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
 	"golang.org/x/term"
 )
@@ -96,12 +97,12 @@ func run() error {
 	if url == "" {
 		return errors.New("DATABASE_URL is not set")
 	}
-	db, err := auth.OpenPostgres(context.Background(), url)
+	pool, err := db.Open(context.Background(), url)
 	if err != nil {
 		return err
 	}
-	defer db.Close()
-	u, err := db.CreateUser(context.Background(), auth.NewUser{
+	defer pool.Close()
+	u, err := auth.NewPostgres(pool).CreateUser(context.Background(), auth.NewUser{
 		Email: *email, Name: strings.TrimSpace(*name), Mobile: m, Role: auth.AdminRole, State: *state,
 		EmployeeID: *emp, PasswordHash: hash, Status: auth.StatusActive,
 	})

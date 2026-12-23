@@ -53,7 +53,7 @@ Not built yet: password reset, email verification, multi-factor sign-in, and an 
 ~/.local/go/bin/go -C chip-dashboard-api vet ./... && ~/.local/go/bin/go -C chip-dashboard-api test -race ./...
 ```
 
-To also run the Postgres integration test, point `TEST_DATABASE_URL` at a server where the user can create databases (the local `DATABASE_URL` works).
+To also run the Postgres integration tests, point `TEST_DATABASE_URL` at a server where the user can create databases (the local `DATABASE_URL` works).
 
 ```bash
 npm --prefix chip-dashboard-web run build
@@ -83,5 +83,5 @@ The API serves sample data ported from the prototype. Golden tests check the Go 
 Not yet:
 
 - Other modules (Incentives, Action Tracker, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
-- Actions raised from alerts are still kept in memory, so they are lost when the API restarts. Accounts and sessions are stored in Postgres.
+- Actions raised from alerts are saved in Postgres, but no screen lists them yet (the Action Tracker is one of the modules above).
 - PNG/PDF export, global search and quick actions show a "coming soon" toast.
