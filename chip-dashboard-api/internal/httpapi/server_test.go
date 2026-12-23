@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -213,6 +214,8 @@ func TestCreateActionValidation(t *testing.T) {
 		"otherText":   strings.Replace(validAction, `["Data quality improvement"]`, `["Other"]`, 1),
 		"expectedBy":  strings.Replace(validAction, "2026-12-31", "2026-01-01", 1),
 		"program":     strings.Replace(validAction, `"dhs"`, `"zzz"`, 1),
+		"initiatedOn": regexp.MustCompile(`"initiatedOn":\s*"[^"]*"`).ReplaceAllString(validAction, `"initiatedOn":"0000-01-01"`),
+		"indicator":   regexp.MustCompile(`"indicator":\s*"`).ReplaceAllString(validAction, `"indicator":"\u0000`),
 	}
 	for field, body := range bad {
 		rec, out := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", body)

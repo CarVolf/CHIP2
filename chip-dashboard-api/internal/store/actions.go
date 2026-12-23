@@ -1,6 +1,5 @@
-// Package store keeps actions raised from critical alerts. It is in-memory
-// for now: actions are lost on restart. The Store interface is what the HTTP
-// layer depends on, so a database-backed implementation can replace it.
+// Package store keeps actions raised from critical alerts. Postgres is used
+// in production; tests use the in-memory version.
 package store
 
 import (
@@ -42,7 +41,21 @@ type Creator struct {
 
 type Store interface {
 	CreateAction(ctx context.Context, a Action) (Action, error)
+	// ListActions returns a state's most recent actions, newest first, up to
+	// MaxListed.
 	ListActions(ctx context.Context, state string) ([]Action, error)
+}
+
+const MaxListed = 500
+
+// prepare fills in what the store decides for a new action. Times are cut to
+// the microseconds Postgres keeps, so a created action equals a listed one.
+func prepare(a Action, now time.Time) Action {
+	a.ID = newID()
+	a.Status = "open"
+	a.CreatedAt = now.UTC().Truncate(time.Microsecond)
+	a.Types = append([]string(nil), a.Types...)
+	return a
 }
 
 // MaxActions caps the in-memory store so a misbehaving client cannot grow
@@ -73,10 +86,7 @@ func (m *Memory) CreateAction(_ context.Context, a Action) (Action, error) {
 	if len(m.actions) >= MaxActions {
 		return Action{}, ErrFull{}
 	}
-	a.ID = newID()
-	a.Status = "open"
-	a.CreatedAt = m.now().UTC()
-	a.Types = append([]string(nil), a.Types...)
+	a = prepare(a, m.now())
 	m.actions = append(m.actions, a)
 	return a, nil
 }
@@ -91,5 +101,5 @@ func (m *Memory) ListActions(_ context.Context, state string) ([]Action, error) 
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
-	return out, nil
+	return out[:min(len(out), MaxListed)], nil
 }

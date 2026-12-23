@@ -8,8 +8,8 @@
 //	ALLOWED_ORIGINS  comma-separated browser origins for CORS (only needed
 //	                 when the web app is served from a different origin)
 //	                 (default http://localhost:5180,http://127.0.0.1:5180)
-//	DATABASE_URL     Postgres connection string (required; user accounts and
-//	                 sessions). Locally read from .env.local if not set.
+//	DATABASE_URL     Postgres connection string (required; user accounts,
+//	                 sessions and actions). Locally read from .env.local if not set.
 //	COOKIE_SECURE    auto (default) | always | never
 package main
 
@@ -26,6 +26,7 @@ import (
 
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/auth"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/config"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/db"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/fixtures"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/httpapi"
 	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/store"
@@ -58,11 +59,11 @@ func run(log *slog.Logger) error {
 	if dbURL == "" {
 		return errors.New("DATABASE_URL is not set (see README: Database)")
 	}
-	users, err := auth.OpenPostgres(context.Background(), dbURL)
+	pool, err := db.Open(context.Background(), dbURL)
 	if err != nil {
 		return err
 	}
-	defer users.Close()
+	defer pool.Close()
 	var origins []string
 	for _, o := range strings.Split(env("ALLOWED_ORIGINS", "http://localhost:5180,http://127.0.0.1:5180"), ",") {
 		if o = strings.TrimSpace(o); o != "" {
@@ -75,7 +76,7 @@ func run(log *slog.Logger) error {
 	}
 	srv := &http.Server{
 		Addr: addr,
-		Handler: httpapi.New(data, store.NewMemory(), users, log, httpapi.Config{
+		Handler: httpapi.New(data, store.NewPostgres(pool), auth.NewPostgres(pool), log, httpapi.Config{
 			AllowedOrigins: origins, CookieSecure: env("COOKIE_SECURE", "auto"),
 		}).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,

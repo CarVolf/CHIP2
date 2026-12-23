@@ -2,11 +2,8 @@ package auth
 
 import (
 	"context"
-	"embed"
 	"errors"
 	"fmt"
-	"io/fs"
-	"sort"
 	"strings"
 	"time"
 
@@ -15,83 +12,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-//go:embed migrations/*.sql
-var migrationsFS embed.FS
-
-// Postgres implements Store.
+// Postgres implements Store. The schema is in internal/db/migrations.
 type Postgres struct{ pool *pgxpool.Pool }
 
-// OpenPostgres connects and applies any pending migrations.
-func OpenPostgres(ctx context.Context, url string) (*Postgres, error) {
-	cfg, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		return nil, fmt.Errorf("parse DATABASE_URL: %w", err)
-	}
-	// Serverless instances are small and short-lived; keep the pool modest.
-	cfg.MaxConns = 5
-	cfg.MaxConnIdleTime = 2 * time.Minute
-	pool, err := pgxpool.NewWithConfig(ctx, cfg)
-	if err != nil {
-		return nil, err
-	}
-	pingCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := pool.Ping(pingCtx); err != nil {
-		pool.Close()
-		return nil, fmt.Errorf("connect to database: %w", err)
-	}
-	p := &Postgres{pool: pool}
-	if err := p.migrate(ctx); err != nil {
-		pool.Close()
-		return nil, err
-	}
-	return p, nil
-}
-
-func (p *Postgres) Close() { p.pool.Close() }
-
-func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
-
-// migrate applies migrations/*.sql in name order, once each, inside a
-// transaction guarded by an advisory lock (several instances may start at once).
-func (p *Postgres) migrate(ctx context.Context) error {
-	names, err := fs.Glob(migrationsFS, "migrations/*.sql")
-	if err != nil {
-		return err
-	}
-	sort.Strings(names)
-	tx, err := p.pool.Begin(ctx)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx) //nolint:errcheck
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(727274)`); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`); err != nil {
-		return err
-	}
-	for _, name := range names {
-		var done bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM schema_migrations WHERE name = $1)`, name).Scan(&done); err != nil {
-			return err
-		}
-		if done {
-			continue
-		}
-		sql, err := migrationsFS.ReadFile(name)
-		if err != nil {
-			return err
-		}
-		if _, err := tx.Exec(ctx, string(sql)); err != nil {
-			return fmt.Errorf("migration %s: %w", name, err)
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO schema_migrations (name) VALUES ($1)`, name); err != nil {
-			return err
-		}
-	}
-	return tx.Commit(ctx)
-}
+func NewPostgres(pool *pgxpool.Pool) *Postgres { return &Postgres{pool: pool} }
 
 const userCols = `id, email, password_hash, name, mobile, role, state_key, district, employee_id, status,
 	last_login_at, created_at`

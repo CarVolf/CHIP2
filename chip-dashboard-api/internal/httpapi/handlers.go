@@ -571,6 +571,18 @@ func (s *Server) validateAction(req *createActionReq) map[string]string {
 	if !slices.Contains(s.data.Responsible(), req.Responsible) {
 		errs["responsible"] = "choose who is responsible"
 	}
+	// Postgres can't store NUL characters or the year 0.
+	for field, v := range map[string]string{
+		"indicator": req.Indicator, "geography.name": req.Geography.Name, "geography.value": req.Geography.Value,
+		"target": req.Target, "otherText": req.OtherText,
+	} {
+		if strings.ContainsRune(v, 0) {
+			errs[field] = "contains an invalid character"
+		}
+	}
+	if err1 == nil && start.Year() < 2000 {
+		errs["initiatedOn"] = "must be in 2000 or later"
+	}
 	opts := s.data.ActionTypeOptions()
 	if len(req.Types) == 0 || len(req.Types) > len(opts) {
 		errs["types"] = "choose at least one type of action"

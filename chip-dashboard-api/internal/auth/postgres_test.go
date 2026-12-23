@@ -2,50 +2,19 @@ package auth
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"errors"
-	"net/url"
-	"os"
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5"
+	"github.com/sufiyanKB/chip-2.0/chip-dashboard-api/internal/db/dbtest"
 )
 
 // TestPostgresStore runs the Store contract against a real Postgres. It
-// creates a throwaway database and drops it afterwards. Skipped unless
-// TEST_DATABASE_URL points at a server where the user may CREATE DATABASE.
+// needs TEST_DATABASE_URL (see dbtest).
 func TestPostgresStore(t *testing.T) {
-	base := os.Getenv("TEST_DATABASE_URL")
-	if base == "" {
-		t.Skip("TEST_DATABASE_URL not set")
-	}
 	ctx := context.Background()
-	admin, err := pgx.Connect(ctx, base)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer admin.Close(ctx)
-	b := make([]byte, 4)
-	_, _ = rand.Read(b)
-	name := "chip_test_" + hex.EncodeToString(b)
-	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
-		t.Fatal(err)
-	}
-	defer admin.Exec(ctx, "DROP DATABASE "+name+" WITH (FORCE)") //nolint:errcheck
-
-	u, _ := url.Parse(base)
-	u.Path = "/" + name
-	db, err := OpenPostgres(ctx, u.String())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	// Migrations are idempotent.
-	if err := db.migrate(ctx); err != nil {
-		t.Fatalf("re-running migrations: %v", err)
-	}
+	pool := dbtest.New(t)
+	db := NewPostgres(pool)
 
 	hash, _ := HashPassword("correct horse battery")
 	user, err := db.CreateUser(ctx, NewUser{Email: "Asha@RJ.gov.in", PasswordHash: hash, Name: "Asha", Mobile: "9876543210",
