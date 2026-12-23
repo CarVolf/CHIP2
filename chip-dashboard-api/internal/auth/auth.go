@@ -46,8 +46,6 @@ type User struct {
 	LastLoginAt *time.Time `json:"lastLoginAt,omitempty"`
 
 	passwordHash string
-	failedLogins int
-	lockedUntil  *time.Time
 }
 
 func (u *User) IsAdmin() bool { return u.Status == StatusActive && u.Role == AdminRole }
@@ -73,11 +71,15 @@ type Store interface {
 	ListUsers(ctx context.Context, state string, status Status) ([]User, error)
 	ReviewUser(ctx context.Context, id int64, status Status, role string, reviewer int64) (*User, error)
 
-	// RecordLoginFailure increments the failure count (starting afresh if an
-	// earlier lock has expired by now) and, once it reaches
-	// maxFailures, locks the account until lockUntil.
-	RecordLoginFailure(ctx context.Context, id int64, maxFailures int, now, lockUntil time.Time) error
-	RecordLoginSuccess(ctx context.Context, id int64, at time.Time) error
+	// LoginFailures returns how many wrong passwords the account has had
+	// since the given time: from one network, and from all networks together.
+	LoginFailures(ctx context.Context, id int64, network string, since time.Time) (fromNetwork, total int, err error)
+	// RecordLoginFailure counts a wrong password from a network. The count
+	// restarts if that network's last failure was at or before since, and
+	// stops at maxPerNetwork so one network can't use up the account's total.
+	RecordLoginFailure(ctx context.Context, id int64, network string, maxPerNetwork int, now, since time.Time) error
+	// RecordLoginSuccess also forgets that network's failures (only).
+	RecordLoginSuccess(ctx context.Context, id int64, network string, at time.Time) error
 
 	CreateSession(ctx context.Context, s Session) error
 	// SessionUser returns the user for a live session and slides its idle
