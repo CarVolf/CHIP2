@@ -49,6 +49,8 @@ Not built yet: password reset, email verification, multi-factor sign-in, and an 
 
 ## Checks
 
+GitHub Actions runs these on every pull request and on `main`, including the Postgres tests and a `gofmt` check (`.github/workflows/ci.yml`). To run them locally:
+
 ```bash
 ~/.local/go/bin/go -C chip-dashboard-api vet ./... && ~/.local/go/bin/go -C chip-dashboard-api test -race ./...
 ```
