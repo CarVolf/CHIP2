@@ -72,47 +72,45 @@ func TestPostgresStore(t *testing.T) {
 		t.Fatalf("other state list = %d", len(l))
 	}
 
-	// Lockout after N failures.
+	// Failures count per network, stop at the cap, and restart once stale.
 	failAt := time.Now()
-	lock := failAt.Add(LockoutDuration)
-	for i := 0; i < MaxFailedLogins; i++ {
-		if err := db.RecordLoginFailure(ctx, user.ID, MaxFailedLogins, failAt, lock); err != nil {
-			t.Fatal(err)
-		}
-	}
-	got, _ = db.UserByID(ctx, user.ID)
-	if got.failedLogins != MaxFailedLogins || got.lockedUntil == nil {
-		t.Fatalf("after failures: failed=%d locked=%v", got.failedLogins, got.lockedUntil)
-	}
-
-	// Once the lock has expired, counting starts again from one…
-	later := lock.Add(time.Minute)
-	fail := func() *User {
+	fail := func(network string, at time.Time) {
 		t.Helper()
-		if err := db.RecordLoginFailure(ctx, user.ID, MaxFailedLogins, later, later.Add(LockoutDuration)); err != nil {
+		if err := db.RecordLoginFailure(ctx, user.ID, network, MaxFailedLogins, at, at.Add(-LockoutDuration)); err != nil {
 			t.Fatal(err)
 		}
-		u, err := db.UserByID(ctx, user.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return u
 	}
-	for i := 1; i < MaxFailedLogins; i++ {
-		if got = fail(); got.failedLogins != i || got.lockedUntil != nil {
-			t.Fatalf("failure %d after expiry: failed=%d locked=%v", i, got.failedLogins, got.lockedUntil)
+	wantFailures := func(network string, at time.Time, wantNet, wantTotal int) {
+		t.Helper()
+		n, total, err := db.LoginFailures(ctx, user.ID, network, at.Add(-LockoutDuration))
+		if err != nil || n != wantNet || total != wantTotal {
+			t.Fatalf("LoginFailures(%s) = %d, %d, %v; want %d, %d", network, n, total, err, wantNet, wantTotal)
 		}
 	}
-	// …and a full run of failures locks it again.
-	if got = fail(); got.failedLogins != MaxFailedLogins || got.lockedUntil == nil || !got.lockedUntil.After(later) {
-		t.Fatalf("second lockout: failed=%d locked=%v", got.failedLogins, got.lockedUntil)
+	wantFailures("a", failAt, 0, 0)
+	for range MaxFailedLogins + 3 {
+		fail("a", failAt)
 	}
+	fail("b", failAt)
+	wantFailures("a", failAt, MaxFailedLogins, MaxFailedLogins+1)
+	wantFailures("b", failAt, 1, MaxFailedLogins+1)
+	later := failAt.Add(LockoutDuration)
+	wantFailures("a", later, 0, 0)
+	fail("a", later)
+	wantFailures("a", later, 1, 1)
+	// Success clears only the network it came from.
+	fail("b", later)
+	if err := db.RecordLoginSuccess(ctx, user.ID, "b", later); err != nil {
+		t.Fatal(err)
+	}
+	wantFailures("b", later, 0, 1)
 
 	// Approval clears the lock and confirms the role.
 	got, err = db.ReviewUser(ctx, user.ID, StatusActive, "District Health Officer", user.ID)
-	if err != nil || got.Status != StatusActive || got.Role != "District Health Officer" || got.lockedUntil != nil {
+	if err != nil || got.Status != StatusActive || got.Role != "District Health Officer" {
 		t.Fatalf("ReviewUser = %+v, %v", got, err)
 	}
+	wantFailures("a", later, 0, 0)
 
 	// Sessions: live, slides, idles out, deletes.
 	now := time.Now().UTC().Truncate(time.Second)
@@ -134,11 +132,11 @@ func TestPostgresStore(t *testing.T) {
 	if _, err := db.SessionUser(ctx, h2, now.Add(time.Minute), SessionIdle); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("deleted session still live: %v", err)
 	}
-	if err := db.RecordLoginSuccess(ctx, user.ID, now); err != nil {
+	if err := db.RecordLoginSuccess(ctx, user.ID, "a", now); err != nil {
 		t.Fatal(err)
 	}
 	got, _ = db.UserByID(ctx, user.ID)
-	if got.LastLoginAt == nil || got.failedLogins != 0 {
+	if got.LastLoginAt == nil || !got.LastLoginAt.Equal(now) {
 		t.Fatalf("after success: %+v", got)
 	}
 }

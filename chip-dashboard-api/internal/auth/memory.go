@@ -15,6 +15,17 @@ type Memory struct {
 	nextID   int64
 	users    map[int64]*User
 	sessions map[string]*memSession
+	failures map[failureKey]*failure
+}
+
+type failureKey struct {
+	userID  int64
+	network string
+}
+
+type failure struct {
+	n    int
+	last time.Time
 }
 
 type memSession struct {
@@ -23,7 +34,7 @@ type memSession struct {
 }
 
 func NewMemory() *Memory {
-	return &Memory{users: map[int64]*User{}, sessions: map[string]*memSession{}}
+	return &Memory{users: map[int64]*User{}, sessions: map[string]*memSession{}, failures: map[failureKey]*failure{}}
 }
 
 func clone(u *User) *User { c := *u; return &c }
@@ -87,31 +98,46 @@ func (m *Memory) ReviewUser(_ context.Context, id int64, status Status, role str
 	if role != "" {
 		u.Role = role
 	}
-	u.failedLogins, u.lockedUntil = 0, nil
+	for k := range m.failures {
+		if k.userID == id {
+			delete(m.failures, k)
+		}
+	}
 	return clone(u), nil
 }
 
-func (m *Memory) RecordLoginFailure(_ context.Context, id int64, maxFailures int, now, lockUntil time.Time) error {
+func (m *Memory) LoginFailures(_ context.Context, id int64, network string, since time.Time) (fromNetwork, total int, err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if u, ok := m.users[id]; ok {
-		if u.lockedUntil != nil && !now.Before(*u.lockedUntil) {
-			u.failedLogins, u.lockedUntil = 0, nil
-		}
-		u.failedLogins++
-		if u.failedLogins >= maxFailures {
-			t := lockUntil
-			u.lockedUntil = &t
+	for k, f := range m.failures {
+		if k.userID == id && f.last.After(since) {
+			total += f.n
+			if k.network == network {
+				fromNetwork = f.n
+			}
 		}
 	}
+	return fromNetwork, total, nil
+}
+
+func (m *Memory) RecordLoginFailure(_ context.Context, id int64, network string, maxPerNetwork int, now, since time.Time) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	k := failureKey{id, network}
+	f, ok := m.failures[k]
+	if !ok || !f.last.After(since) {
+		f = &failure{}
+		m.failures[k] = f
+	}
+	f.n, f.last = min(f.n+1, maxPerNetwork), now
 	return nil
 }
 
-func (m *Memory) RecordLoginSuccess(_ context.Context, id int64, at time.Time) error {
+func (m *Memory) RecordLoginSuccess(_ context.Context, id int64, network string, at time.Time) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	delete(m.failures, failureKey{id, network})
 	if u, ok := m.users[id]; ok {
-		u.failedLogins, u.lockedUntil = 0, nil
 		t := at
 		u.LastLoginAt = &t
 	}

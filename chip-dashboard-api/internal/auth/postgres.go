@@ -94,13 +94,13 @@ func (p *Postgres) migrate(ctx context.Context) error {
 }
 
 const userCols = `id, email, password_hash, name, mobile, role, state_key, district, employee_id, status,
-	failed_logins, locked_until, last_login_at, created_at`
+	last_login_at, created_at`
 
 func scanUser(row pgx.Row) (*User, error) {
 	var u User
 	var status string
 	err := row.Scan(&u.ID, &u.Email, &u.passwordHash, &u.Name, &u.Mobile, &u.Role, &u.State, &u.District, &u.EmployeeID, &status,
-		&u.failedLogins, &u.lockedUntil, &u.LastLoginAt, &u.CreatedAt)
+		&u.LastLoginAt, &u.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -150,27 +150,35 @@ func (p *Postgres) ListUsers(ctx context.Context, state string, status Status) (
 }
 
 func (p *Postgres) ReviewUser(ctx context.Context, id int64, status Status, role string, reviewer int64) (*User, error) {
-	return scanUser(p.pool.QueryRow(ctx, `UPDATE users SET status = $2, role = COALESCE(NULLIF($3, ''), role),
-		reviewed_by = $4, reviewed_at = now(), updated_at = now(), failed_logins = 0, locked_until = NULL
+	return scanUser(p.pool.QueryRow(ctx, `WITH unlocked AS (DELETE FROM login_failures WHERE user_id = $1)
+		UPDATE users SET status = $2, role = COALESCE(NULLIF($3, ''), role),
+		reviewed_by = $4, reviewed_at = now(), updated_at = now()
 		WHERE id = $1 RETURNING `+userCols, id, string(status), role, reviewer))
 }
 
-func (p *Postgres) RecordLoginFailure(ctx context.Context, id int64, maxFailures int, now, lockUntil time.Time) error {
-	// One statement, so concurrent failures are all counted. An expired lock
-	// is cleared and the count restarts; otherwise the first mistake after a
-	// lock would lock the account again.
-	_, err := p.pool.Exec(ctx, `UPDATE users SET
-		failed_logins = CASE WHEN locked_until <= $4 THEN 1 ELSE failed_logins + 1 END,
-		locked_until = CASE
-			WHEN (CASE WHEN locked_until <= $4 THEN 1 ELSE failed_logins + 1 END) >= $2 THEN $3::timestamptz
-			WHEN locked_until <= $4 THEN NULL
-			ELSE locked_until END,
-		updated_at = now() WHERE id = $1`, id, maxFailures, lockUntil, now)
+func (p *Postgres) LoginFailures(ctx context.Context, id int64, network string, since time.Time) (fromNetwork, total int, err error) {
+	err = p.pool.QueryRow(ctx, `SELECT COALESCE(SUM(failures) FILTER (WHERE network = $2), 0), COALESCE(SUM(failures), 0)
+		FROM login_failures WHERE user_id = $1 AND last_failed_at > $3`, id, network, since).Scan(&fromNetwork, &total)
+	return fromNetwork, total, err
+}
+
+func (p *Postgres) RecordLoginFailure(ctx context.Context, id int64, network string, maxPerNetwork int, now, since time.Time) error {
+	// One statement, so concurrent failures are all counted.
+	_, err := p.pool.Exec(ctx, `INSERT INTO login_failures AS f (user_id, network, failures, last_failed_at)
+		VALUES ($1, $2, 1, $4)
+		ON CONFLICT (user_id, network) DO UPDATE SET
+			failures = CASE WHEN f.last_failed_at <= $5 THEN 1 ELSE LEAST(f.failures + 1, $3) END,
+			last_failed_at = $4`, id, network, maxPerNetwork, now, since)
+	if err == nil {
+		// Opportunistic clean-up: old rows no longer count towards anything.
+		_, _ = p.pool.Exec(ctx, `DELETE FROM login_failures WHERE last_failed_at < now() - interval '1 day'`)
+	}
 	return err
 }
 
-func (p *Postgres) RecordLoginSuccess(ctx context.Context, id int64, at time.Time) error {
-	_, err := p.pool.Exec(ctx, `UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = $2, updated_at = now() WHERE id = $1`, id, at)
+func (p *Postgres) RecordLoginSuccess(ctx context.Context, id int64, network string, at time.Time) error {
+	_, err := p.pool.Exec(ctx, `WITH cleared AS (DELETE FROM login_failures WHERE user_id = $1 AND network = $2)
+		UPDATE users SET last_login_at = $3, updated_at = now() WHERE id = $1`, id, network, at)
 	return err
 }
 

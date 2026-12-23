@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/mail"
+	"net/netip"
 	"regexp"
 	"slices"
 	"strings"
@@ -14,8 +15,14 @@ import (
 const (
 	SessionIdle     = 8 * time.Hour      // signed out after 8 hours without activity
 	SessionAbsolute = 7 * 24 * time.Hour // and always after 7 days
-	MaxFailedLogins = 5
-	LockoutDuration = 15 * time.Minute
+
+	// Wrong passwords are counted per account and client network, so someone
+	// guessing from elsewhere doesn't lock the owner out. The account-wide
+	// limit slows guessing spread over many networks; reaching it takes at
+	// least MaxAccountFailures/MaxFailedLogins of them.
+	MaxFailedLogins    = 5
+	MaxAccountFailures = 50
+	LockoutDuration    = 15 * time.Minute
 )
 
 var (
@@ -144,6 +151,20 @@ func (s *Service) Register(ctx context.Context, r Registration) error {
 	return err
 }
 
+// clientNetwork is what login failures are counted against: the IPv4 address,
+// or the /64 for IPv6, where one client usually controls the whole /64.
+func clientNetwork(ip string) string {
+	a, err := netip.ParseAddr(strings.TrimSpace(ip))
+	if err != nil {
+		return "unknown"
+	}
+	a = a.Unmap().WithZone("")
+	if a.Is4() {
+		return a.String()
+	}
+	return netip.PrefixFrom(a, 64).Masked().String()
+}
+
 type LoginResult struct {
 	User      *User
 	Token     string
@@ -166,7 +187,12 @@ func (s *Service) Login(ctx context.Context, email, password, userAgent, ip stri
 	if err != nil {
 		return nil, err
 	}
-	if u.lockedUntil != nil && now.Before(*u.lockedUntil) {
+	network, since := clientNetwork(ip), now.Add(-LockoutDuration)
+	fromNetwork, total, err := s.Store.LoginFailures(ctx, u.ID, network, since)
+	if err != nil {
+		return nil, err
+	}
+	if fromNetwork >= MaxFailedLogins || total >= MaxAccountFailures {
 		_, _ = VerifyPassword(password, dummyHash) // equalise timing
 		return nil, ErrLocked
 	}
@@ -175,7 +201,7 @@ func (s *Service) Login(ctx context.Context, email, password, userAgent, ip stri
 		return nil, err
 	}
 	if !ok {
-		if err := s.Store.RecordLoginFailure(ctx, u.ID, MaxFailedLogins, now, now.Add(LockoutDuration)); err != nil {
+		if err := s.Store.RecordLoginFailure(ctx, u.ID, network, MaxFailedLogins, now, since); err != nil {
 			return nil, err
 		}
 		return nil, ErrInvalidCredentials
@@ -188,7 +214,7 @@ func (s *Service) Login(ctx context.Context, email, password, userAgent, ip stri
 	case StatusInactive:
 		return nil, ErrInactive
 	}
-	if err := s.Store.RecordLoginSuccess(ctx, u.ID, now); err != nil {
+	if err := s.Store.RecordLoginSuccess(ctx, u.ID, network, now); err != nil {
 		return nil, err
 	}
 	token, hash, err := NewSessionToken()

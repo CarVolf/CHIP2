@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -141,6 +142,16 @@ func TestLoginLockout(t *testing.T) {
 	}
 	if locked.Code != unknown.Code || locked.Body.String() != unknown.Body.String() {
 		t.Fatalf("locked = %d %s, unknown = %d %s; must be identical", locked.Code, locked.Body, unknown.Code, unknown.Body)
+	}
+
+	// The owner can still sign in from another address.
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{"email":"asha@rj.gov.in","password":"correct horse battery"}`))
+	req.Header.Set(csrfHeader, "1")
+	req.Header.Set("X-Vercel-Forwarded-For", "198.51.100.7")
+	rec := httptest.NewRecorder()
+	ts.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("login from another address = %d %s", rec.Code, rec.Body)
 	}
 }
 

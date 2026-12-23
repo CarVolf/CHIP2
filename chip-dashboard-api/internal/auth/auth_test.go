@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -69,39 +70,81 @@ func TestMobileNormalisation(t *testing.T) {
 	}
 }
 
-func TestLockoutStartsAfreshAfterExpiry(t *testing.T) {
+// lockoutEnv returns a Service with one active account and a settable clock.
+func lockoutEnv(t *testing.T) (s *Service, now *time.Time, login func(ip, pw string, want error)) {
+	t.Helper()
 	m := NewMemory()
-	ctx := context.Background()
-	hash, err := HashPassword("correct horse battery")
+	hash, err := HashPassword(rightPW)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := m.CreateUser(ctx, NewUser{Email: "a@b.in", PasswordHash: hash, Status: StatusActive}); err != nil {
+	if _, err := m.CreateUser(t.Context(), NewUser{Email: "a@b.in", PasswordHash: hash, Status: StatusActive}); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
-	s := &Service{Store: m, Now: func() time.Time { return now }}
-	login := func(pw string, want error) {
+	clock := time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
+	s = &Service{Store: m, Now: func() time.Time { return clock }}
+	return s, &clock, func(ip, pw string, want error) {
 		t.Helper()
-		if _, err := s.Login(ctx, "a@b.in", pw, "", ""); !errors.Is(err, want) {
-			t.Fatalf("login(%q) = %v, want %v", pw, err, want)
+		if _, err := s.Login(t.Context(), "a@b.in", pw, "", ip); !errors.Is(err, want) {
+			t.Fatalf("login(%s, %q) = %v, want %v", ip, pw, err, want)
 		}
 	}
-	for range MaxFailedLogins {
-		login("wrong", ErrInvalidCredentials)
-	}
-	login("correct horse battery", ErrLocked)
+}
 
-	// After the lock expires, fewer than MaxFailedLogins mistakes are fine.
-	now = now.Add(LockoutDuration)
+const rightPW = "correct horse battery"
+
+func TestLockoutStartsAfreshAfterExpiry(t *testing.T) {
+	_, now, login := lockoutEnv(t)
+	for range MaxFailedLogins {
+		login("192.0.2.1", "wrong", ErrInvalidCredentials)
+	}
+	*now = now.Add(LockoutDuration - time.Second)
+	login("192.0.2.1", rightPW, ErrLocked)
+	*now = now.Add(time.Second)
 	for range MaxFailedLogins - 1 {
-		login("wrong", ErrInvalidCredentials)
+		login("192.0.2.1", "wrong", ErrInvalidCredentials)
 	}
-	login("correct horse battery", nil)
+	login("192.0.2.1", rightPW, nil)
+}
 
-	// A full run of mistakes still locks.
+func TestLockoutIsPerNetwork(t *testing.T) {
+	_, _, login := lockoutEnv(t)
 	for range MaxFailedLogins {
-		login("wrong", ErrInvalidCredentials)
+		login("192.0.2.1", "wrong", ErrInvalidCredentials)
 	}
-	login("correct horse battery", ErrLocked)
+	login("192.0.2.1", rightPW, ErrLocked)
+	// The owner, elsewhere, still gets in; that doesn't unlock the attacker.
+	login("198.51.100.7", rightPW, nil)
+	login("192.0.2.1", rightPW, ErrLocked)
+}
+
+func TestAccountWideLockout(t *testing.T) {
+	s, now, login := lockoutEnv(t)
+	u, err := s.Store.UserByEmail(t.Context(), "a@b.in")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for n := range MaxAccountFailures {
+		if n == MaxAccountFailures-1 {
+			login("198.51.100.7", rightPW, nil) // still below the limit
+		}
+		network := fmt.Sprintf("192.0.2.%d", n/MaxFailedLogins)
+		if err := s.Store.RecordLoginFailure(t.Context(), u.ID, network, MaxFailedLogins, *now, now.Add(-LockoutDuration)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	login("198.51.100.7", rightPW, ErrLocked)
+	*now = now.Add(LockoutDuration)
+	login("198.51.100.7", rightPW, nil)
+}
+
+func TestClientNetwork(t *testing.T) {
+	for in, want := range map[string]string{
+		"192.0.2.1": "192.0.2.1", "::ffff:192.0.2.1": "192.0.2.1", "2001:db8:1:2:3::4": "2001:db8:1:2::/64",
+		"2001:db8:1:2:ffff::9": "2001:db8:1:2::/64", "fe80::1%en0": "fe80::/64", "": "unknown", "junk": "unknown",
+	} {
+		if got := clientNetwork(in); got != want {
+			t.Errorf("clientNetwork(%q) = %q, want %q", in, got, want)
+		}
+	}
 }
