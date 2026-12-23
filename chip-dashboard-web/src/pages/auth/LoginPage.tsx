@@ -37,7 +37,7 @@ export function LoginPage() {
 
   const err = login.error
   const errCode = err instanceof ApiError ? err.code : null
-  const variant = errCode === "pending_approval" ? "info" : errCode === "locked" || errCode === "rate_limited" ? "warning" : "error"
+  const variant = errCode === "pending_approval" ? "info" : errCode === "rate_limited" ? "warning" : "error"
 
   return (
     <AuthLayout title="Sign in" sub="Use the email and password you registered with.">

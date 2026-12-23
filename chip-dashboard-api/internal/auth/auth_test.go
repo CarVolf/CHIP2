@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -66,4 +67,41 @@ func TestMobileNormalisation(t *testing.T) {
 			t.Errorf("NormalizeMobile(%q) = %q", in, got)
 		}
 	}
+}
+
+func TestLockoutStartsAfreshAfterExpiry(t *testing.T) {
+	m := NewMemory()
+	ctx := context.Background()
+	hash, err := HashPassword("correct horse battery")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.CreateUser(ctx, NewUser{Email: "a@b.in", PasswordHash: hash, Status: StatusActive}); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
+	s := &Service{Store: m, Now: func() time.Time { return now }}
+	login := func(pw string, want error) {
+		t.Helper()
+		if _, err := s.Login(ctx, "a@b.in", pw, "", ""); !errors.Is(err, want) {
+			t.Fatalf("login(%q) = %v, want %v", pw, err, want)
+		}
+	}
+	for range MaxFailedLogins {
+		login("wrong", ErrInvalidCredentials)
+	}
+	login("correct horse battery", ErrLocked)
+
+	// After the lock expires, fewer than MaxFailedLogins mistakes are fine.
+	now = now.Add(LockoutDuration)
+	for range MaxFailedLogins - 1 {
+		login("wrong", ErrInvalidCredentials)
+	}
+	login("correct horse battery", nil)
+
+	// A full run of mistakes still locks.
+	for range MaxFailedLogins {
+		login("wrong", ErrInvalidCredentials)
+	}
+	login("correct horse battery", ErrLocked)
 }
