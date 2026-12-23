@@ -33,6 +33,12 @@ const monthLongFmt = new Intl.DateTimeFormat("en-GB", { month: "long", year: "nu
 export const parseDay = (s: string) => new Date(`${s}T00:00:00Z`)
 export const toDay = (d: Date) => d.toISOString().slice(0, 10)
 
+/** Today as YYYY-MM-DD in the user's own time zone (toDay would give yesterday until 05:30 IST). */
+export const localToday = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
 export const formatTick = (s: string, granularity: "day" | "week" | "month") =>
   granularity === "month" ? monthFmt.format(parseDay(s)) : dayFmt.format(parseDay(s))
 

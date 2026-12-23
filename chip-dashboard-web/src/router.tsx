@@ -3,6 +3,7 @@ import { AppShell } from "./components/layout/AppShell"
 import { Card, ErrorState, SkeletonBlock } from "./components/ui"
 import { useMe } from "./lib/api"
 import { PROGRAM_TABS } from "./lib/nav"
+import { ActionTrackerPage } from "./pages/actions/ActionTrackerPage"
 import { LoginPage } from "./pages/auth/LoginPage"
 import { RegisterPage } from "./pages/auth/RegisterPage"
 import { ComingSoonPage, NotFoundPage } from "./pages/ComingSoonPage"
@@ -68,7 +69,7 @@ function DefaultState() {
   return me ? <Navigate to={`/${me.state}`} replace /> : null
 }
 
-const placeholders = ["incentives", "actions", "reports", "users", "geographies", "facilities"]
+const placeholders = ["incentives", "reports", "users", "geographies", "facilities"]
 
 /** Settings opens on approvals for State Admins, otherwise on My account. */
 function SettingsIndex() {
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
               { path: "approvals", element: <UserApprovals /> },
             ],
           },
+          { path: "actions", element: <ActionTrackerPage /> },
           ...placeholders.map((p) => ({ path: p, element: <ComingSoonPage section={p} /> })),
           { path: "*", element: <NotFoundPage /> },
         ],

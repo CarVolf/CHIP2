@@ -19,7 +19,7 @@ import { Link, useParams } from "react-router"
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { usePageHeader } from "@/components/layout/AppShell"
 import { Card, CardHeader, DeltaChip, ErrorState, ProgressBar, SkeletonBlock, tint } from "@/components/ui"
-import { useMe, useMeta, useOverview } from "@/lib/api"
+import { useMe, useMeta, useOpenActionCount, useOverview } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
 import { programIcon } from "@/lib/nav"
 import type { Kpi, MetricKey, Overview, ProgramCard } from "@/lib/types"
@@ -110,13 +110,15 @@ function OverviewSkeleton() {
 
 function Hero({ data }: { data: Overview }) {
   const h = data.hero
+  const { state = "" } = useParams()
+  const openActions = useOpenActionCount(state) // real count; the rest of the hero is sample data
   const { data: me } = useMe()
   const firstName = me?.name.split(" ")[0] ?? ""
   const stats = [
     { label: "Records today", value: formatInt(h.recordsToday) },
     { label: "ASHAs active", value: formatInt(h.ashasActive) },
     { label: "Sync health", value: formatPct(h.syncHealth), dot: true },
-    { label: "Open actions", value: formatInt(h.openActions), alert: true },
+    { label: "Open actions", value: openActions ?? "–", alert: !!openActions && openActions !== "0" },
   ]
   return (
     <Card className="flex flex-col gap-3 p-3 lg:flex-row lg:items-center">

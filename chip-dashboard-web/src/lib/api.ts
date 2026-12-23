@@ -89,6 +89,7 @@ export const api = {
       `/api/v1/states/${enc(state)}/programs/${enc(program)}/trend${qs({ range, ...geo, ...(range === "custom" ? custom : {}) })}`,
       { signal },
     ),
+  actions: (state: string, signal?: AbortSignal) => request<{ actions: Action[] }>(`/api/v1/states/${enc(state)}/actions`, { signal }),
   createAction: (state: string, input: ActionInput) =>
     request<Action>(`/api/v1/states/${enc(state)}/actions`, { method: "POST", body: JSON.stringify(input) }),
 
@@ -160,6 +161,20 @@ export const useTrend = (state: string, program: string, range: TrendRange, geo:
     queryFn: ({ signal }) => api.trend(state, program, range, geo, custom, signal),
     placeholderData: keepPreviousData,
   })
+
+/** The API returns at most this many actions, newest first (store.MaxListed). */
+export const MAX_ACTIONS = 500
+
+export const useActions = (state: string, opts?: { refetchOnMount?: "always" }) =>
+  useQuery({ queryKey: ["actions", state], queryFn: async ({ signal }) => (await api.actions(state, signal)).actions, ...opts })
+
+/** Open actions for badges and tiles ("500+" at the API's limit); undefined until loaded. */
+export const useOpenActionCount = (state: string): string | undefined => {
+  const { data } = useActions(state)
+  if (!data) return undefined
+  const open = data.filter((a) => a.status === "open").length
+  return data.length >= MAX_ACTIONS ? `${open}+` : String(open)
+}
 
 export const useCreateAction = (state: string) => {
   const qc = useQueryClient()

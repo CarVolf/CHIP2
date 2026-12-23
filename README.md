@@ -77,11 +77,12 @@ Done:
   - Trend View: up to 3 indicators (with Death shown on its own), 30 days / 12 weeks / 12 months / custom range, geography filter, full screen, CSV download.
   - Critical Alerts: alert groups, drill-down by division, district, taluk and PHC with search, and an **Initiate action** form that saves to the API.
   - Analytics: placeholder, as in the prototype.
+- **Action Tracker**: the state's actions raised from alerts (saved in Postgres), soonest due first, with overdue, programme and text filters. The sidebar and overview show the number of open actions.
 
 The API serves sample data ported from the prototype. Golden tests check the Go port against the prototype's own JavaScript, so the numbers match the design.
 
 Not yet:
 
-- Other modules (Incentives, Action Tracker, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
-- Actions raised from alerts are saved in Postgres, but no screen lists them yet (the Action Tracker is one of the modules above).
+- Other modules (Incentives, Reports, Users, Geographies, Facilities, Settings) show a "next on the roadmap" page.
+- The Action Tracker is read-only: actions can't be updated or completed yet.
 - PNG/PDF export, global search and quick actions show a "coming soon" toast.
