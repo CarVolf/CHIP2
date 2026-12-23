@@ -4,6 +4,7 @@ import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router"
 import { useMeta, useNotifications } from "@/lib/api"
+import { useIsSampleData } from "@/components/SampleDataNotice"
 import { useTheme } from "@/lib/theme"
 import { useFiscalYear } from "./fiscal-year"
 
@@ -149,6 +150,7 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
 
 function NotificationsButton() {
   const { data } = useNotifications()
+  const sample = useIsSampleData()
   const [read, setRead] = useState<Record<string, boolean>>({})
   const groups = useMemo(
     () =>
@@ -175,7 +177,7 @@ function NotificationsButton() {
       </Popover.Trigger>
       <Popover.Content align="end" className="w-[380px] p-0">
         <div className="flex items-center justify-between px-4 py-3">
-          <Text weight="plus">Notifications</Text>
+          <Text weight="plus">{sample ? "Sample notifications" : "Notifications"}</Text>
           <Button variant="transparent" size="small" onClick={markAll} disabled={!unread}>
             Mark all as read
           </Button>

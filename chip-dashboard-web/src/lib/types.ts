@@ -2,7 +2,7 @@
 
 export type StateInfo = { key: string; name: string; short: string; appName: string; districts: number }
 export type ProgramInfo = { key: string; name: string; color: string }
-export type Meta = { states: StateInfo[]; defaultState: string; programs: ProgramInfo[]; asOf: string }
+export type Meta = { states: StateInfo[]; defaultState: string; programs: ProgramInfo[]; asOf: string; sampleData?: boolean }
 
 export type Notification = { letter: string; color: string; title: string; desc: string; rel: string; time: string; unread: boolean }
 export type Notifications = { groups: { label: string; items: Notification[] }[] }
@@ -14,7 +14,6 @@ export type ProgramCard = {
   pct: number
   target: string
   pending: number
-  updated: string
   status: "active" | "pending" | "approved"
   statusLabel: string
   cta: string
@@ -35,7 +34,7 @@ export type MetricKey = "anc" | "imm" | "ncd"
 
 export type Overview = {
   state: string
-  hero: { summary: string; recordsToday: number; ashasActive: number; syncHealth: number; openActions: number; syncedAgo: string }
+  hero: { summary: string; recordsToday: number; ashasActive: number; syncHealth: number }
   programs: ProgramCard[]
   quickActions: string[]
   kpis: Kpi[]
@@ -44,7 +43,6 @@ export type Overview = {
   diseases: { name: string; v: number; color: string }[]
   metric: { key: MetricKey; label: string; low: number; high: number; districts: { name: string; value: number }[] }
   insights: { text: string; tone: "good" | "info" | "bad" }[]
-  insightsGeneratedAt: string
   recommendedActions: string[]
   attention: { title: string; meta: string; severity: "critical" | "warning" | "info" }[]
   activity: { title: string; meta: string; kind: string }[]

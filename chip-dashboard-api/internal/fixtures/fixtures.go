@@ -16,6 +16,10 @@ import (
 //go:embed data/prototype.json
 var prototypeJSON []byte
 
+// SampleData tells the web app to label its figures as sample data. Set it to
+// false only once every endpoint serves real programme data.
+const SampleData = true
+
 // AsOf is the reference "today" the prototype's time series are anchored to.
 var AsOf = time.Date(2026, time.August, 3, 0, 0, 0, 0, time.UTC)
 

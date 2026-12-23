@@ -18,6 +18,7 @@ import { useState } from "react"
 import { Link, useParams } from "react-router"
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { usePageHeader } from "@/components/layout/AppShell"
+import { SampleDataNotice } from "@/components/SampleDataNotice"
 import { Card, CardHeader, DeltaChip, ErrorState, ProgressBar, SkeletonBlock, tint } from "@/components/ui"
 import { useMe, useMeta, useOpenActionCount, useOverview } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
@@ -38,13 +39,14 @@ export function OverviewPage() {
   const { data, error, refetch, isPending } = useOverview(state, metric)
   const { data: meta } = useMeta()
   const st = meta?.states.find((s) => s.key === state)
-  usePageHeader("State Health Overview", st ? `${st.name} · ${st.districts} districts · synced ${data?.hero.syncedAgo ?? "…"}` : undefined)
+  usePageHeader("State Health Overview", st ? `${st.name} · ${st.districts} districts` : undefined)
 
   if (error && !data) return <Card><ErrorState error={error} onRetry={() => refetch()} /></Card>
   if (isPending || !data) return <OverviewSkeleton />
 
   return (
     <div className="flex flex-col gap-3">
+      <SampleDataNotice />
       <Hero data={data} />
 
       <section aria-labelledby="program-status">
@@ -169,9 +171,6 @@ function ProgramStatusCard({ p, state }: { p: ProgramCard; state: string }) {
           <Text weight="plus" className="truncate">
             {p.name}
           </Text>
-          <Text size="xsmall" className="text-ui-fg-muted">
-            Updated {p.updated}
-          </Text>
         </div>
         <span
           className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
@@ -288,7 +287,6 @@ function InsightsCard({ data }: { data: Overview }) {
             Insights
           </span>
         }
-        sub={`Generated ${data.insightsGeneratedAt} from Q1 data`}
       />
       <ul className="flex flex-col gap-2.5 px-3">
         {data.insights.map((i) => (
@@ -443,15 +441,7 @@ const ACTIVITY_ICON: Record<string, typeof UserGroup> = {
 function ActivityCard({ data }: { data: Overview }) {
   return (
     <Card>
-      <CardHeader
-        title="Recent activity"
-        actions={
-          <span className="text-ui-tag-green-icon inline-flex items-center gap-1.5 text-xs font-medium">
-            <span className="bg-ui-tag-green-icon size-1.5 animate-pulse rounded-full" />
-            Live
-          </span>
-        }
-      />
+      <CardHeader title="Recent activity" />
       <ol className="flex flex-col px-3 pb-3">
         {data.activity.map((a) => {
           const Icon = ACTIVITY_ICON[a.kind] ?? ListCheckbox
