@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router"
 import { Card, DeltaChip, ErrorState, ProgressBar, SkeletonBlock, tint } from "@/components/ui"
 import { useGeo, useMeta } from "@/lib/api"
 import { formatInt } from "@/lib/format"
-import type { GeoLevel } from "@/lib/types"
+import type { Division, GeoLevel } from "@/lib/types"
 import { NotFoundPage } from "../../ComingSoonPage"
 import { useProgramCtx } from "../ProgramLayout"
 import { InitiateActionModal, type ActionTarget } from "./AlertActionPage"
@@ -20,6 +20,12 @@ const COLS: Col[] = [
   { key: "block", label: "Taluks", level: "Taluk", color: "var(--tag-green-icon)", empty: "Select a district to view its taluks." },
   { key: "phc", label: "PHCs", level: "PHC", color: "var(--tag-orange-icon)", empty: "Select a taluk to view its PHCs." },
 ]
+
+/** The state's coverage: its divisions averaged by count, as the API does for every level below. */
+const statePct = (divisions: Division[]) => {
+  const count = divisions.reduce((n, d) => n + d.count, 0)
+  return Math.round(divisions.reduce((n, d) => n + d.pct * d.count, 0) / (count || 1))
+}
 
 export function AlertDrillPage() {
   const { state, program } = useProgramCtx()
@@ -204,7 +210,7 @@ export function AlertDrillPage() {
         <Text size="xsmall" className="text-ui-fg-muted">
           Coverage shown as % of registered against target
         </Text>
-        <Button size="small" onClick={() => (target ? goAction(target.name, targetLevel, target.pct) : goAction(stateName, "State", 62))}>
+        <Button size="small" disabled={!geo.data} onClick={() => (target ? goAction(target.name, targetLevel, target.pct) : goAction(stateName, "State", statePct(tree)))}>
           <Plus />
           Initiate action{target ? ` for ${target.name}` : ""}
         </Button>
