@@ -1,6 +1,7 @@
 import { clx } from "@medusajs/ui"
 import { NavLink, Outlet, useOutletContext, useParams } from "react-router"
 import { usePageHeader } from "@/components/layout/AppShell"
+import { SampleDataNotice } from "@/components/SampleDataNotice"
 import { Card, ErrorState, SkeletonBlock } from "@/components/ui"
 import { useProgram } from "@/lib/api"
 import { PROGRAM_TABS } from "@/lib/nav"
@@ -22,6 +23,7 @@ export function ProgramLayout() {
 
   return (
     <div className="flex flex-col gap-3">
+      <SampleDataNotice />
       {/* Card-style view tabs (label + short description); deliberately not pills. */}
       <nav aria-label="Programme views" className="flex flex-wrap gap-2">
         {PROGRAM_TABS.map((t) => (

@@ -3,6 +3,7 @@ import { Table, Text, Tooltip, clx, toast } from "@medusajs/ui"
 import { Button, IconButton } from "@/components/controls"
 import { useState } from "react"
 import { DistrictMap, type DistrictStyle } from "@/components/DistrictMap"
+import { useIsSampleData } from "@/components/SampleDataNotice"
 import { Card, ErrorState, ProgressBar, Segmented, SkeletonBlock, STATUS_COLORS, StatusTag, tint } from "@/components/ui"
 import { useIndicator } from "@/lib/api"
 import { formatInt, formatPct } from "@/lib/format"
@@ -16,6 +17,7 @@ const PAGE = 15
 
 export function ProgramViewTab() {
   const { state, program } = useProgramCtx()
+  const sample = useIsSampleData()
   const [openGroup, setOpenGroup] = useState(0)
   const [index, setIndex] = useState(0)
   const [view, setView] = useState<"map" | "table">("map")
@@ -101,7 +103,7 @@ export function ProgramViewTab() {
             </div>
             <div className="flex items-center gap-2">
               <Segmented label="Display" options={[{ value: "map", label: "Map view" }, { value: "table", label: "Table view" }]} value={view} onChange={setView} />
-              <Button size="small" onClick={() => data && downloadCsv(data, program)} disabled={!data}>
+              <Button size="small" onClick={() => data && downloadCsv(data, program, sample)} disabled={!data}>
                 <ArrowDownTray />
                 Download
               </Button>
@@ -279,7 +281,7 @@ function IndicatorMap({ state, data }: { state: string; data: IndicatorData }) {
   )
 }
 
-function downloadCsv(data: IndicatorData, program: Program) {
+function downloadCsv(data: IndicatorData, program: Program, sample: boolean) {
   const col1 = data.isSexRatio ? "Male Population" : program.colLabels[0]
   const col2 = data.isSexRatio ? "Female Population" : program.colLabels[1]
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
@@ -288,7 +290,7 @@ function downloadCsv(data: IndicatorData, program: Program) {
   const blob = new Blob([lines.map((l) => l.join(",")).join("\n")], { type: "text/csv" })
   const a = document.createElement("a")
   a.href = URL.createObjectURL(blob)
-  a.download = `${program.label} - ${data.name}.csv`.replace(/[\\/:*?"<>|]+/g, "-")
+  a.download = `${program.label} - ${data.name}${sample ? " (sample data)" : ""}.csv`.replace(/[\\/:*?"<>|]+/g, "-")
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   toast.success("CSV downloaded")

@@ -79,7 +79,7 @@ Done:
   - Analytics: placeholder, as in the prototype.
 - **Action Tracker**: the state's actions raised from alerts (saved in Postgres), with open, overdue and done views and programme and text filters. The person who raised an action, or a State Admin, can mark it done or reopen it. The sidebar and overview show the number of open actions.
 
-The API serves sample data ported from the prototype. Golden tests check the Go port against the prototype's own JavaScript, so the numbers match the design.
+The API serves sample data ported from the prototype. The web app labels it (a notice on the overview and programme pages, the notifications panel and CSV file names) for as long as `fixtures.SampleData` is true. Golden tests check the Go port against the prototype's own JavaScript, so the numbers match the design.
 
 Not yet:
 

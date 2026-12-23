@@ -190,7 +190,8 @@ const validAction = `{"program":"dhs","indicator":"Active ASHA vs assigned","geo
 
 func TestCreateAndListActions(t *testing.T) {
 	h := newTestServer(t)
-	rec, body := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", validAction)
+	action := strings.Replace(validAction, "Taluk CHO — Hunsur", " Dr Asha Verma, PHC Jaipur ", 1)
+	rec, body := do(t, h, http.MethodPost, "/api/v1/states/rajasthan/actions", action)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create = %d %s", rec.Code, rec.Body.String())
 	}
@@ -198,11 +199,34 @@ func TestCreateAndListActions(t *testing.T) {
 		t.Errorf("created = %v", body)
 	}
 	_, list := do(t, h, http.MethodGet, "/api/v1/states/rajasthan/actions", "")
+	if got := body["responsible"]; got != "Dr Asha Verma, PHC Jaipur" {
+		t.Errorf("responsible = %v, want the trimmed free text", got)
+	}
 	if n := len(list["actions"].([]any)); n != 1 {
 		t.Errorf("rajasthan actions = %d", n)
 	}
 	if rec, _ := do(t, h, http.MethodGet, "/api/v1/states/karnataka/actions", ""); rec.Code != http.StatusForbidden {
 		t.Errorf("other state's actions = %d, want 403", rec.Code)
+	}
+}
+
+// Every state gets the same overview text, so it must not name places in one.
+func TestSampleDataIsFlaggedAndNamesNoPlaces(t *testing.T) {
+	h := newTestServer(t)
+	if _, meta := do(t, h, http.MethodGet, "/api/v1/meta", ""); meta["sampleData"] != true {
+		t.Errorf("meta.sampleData = %v, want true", meta["sampleData"])
+	}
+	_, o := do(t, h, http.MethodGet, "/api/v1/states/rajasthan/overview", "")
+	for _, k := range []string{"hero", "insights", "attention", "activity"} {
+		text, _ := json.Marshal(o[k])
+		for _, state := range []string{"rajasthan", "karnataka", "maharashtra"} {
+			d, _ := fixtures.Load()
+			for _, dist := range fixtures.BuildGeo(d.States[state]).AllDistricts() {
+				if strings.Contains(string(text), dist.Name) {
+					t.Errorf("overview %s names %s (%s)", k, dist.Name, state)
+				}
+			}
+		}
 	}
 }
 
@@ -243,7 +267,7 @@ func TestCloseAndReopenAction(t *testing.T) {
 func TestCreateActionValidation(t *testing.T) {
 	h := newTestServer(t)
 	bad := map[string]string{
-		"responsible": strings.Replace(validAction, "Taluk CHO — Hunsur", "Somebody", 1),
+		"responsible": strings.Replace(validAction, "Taluk CHO — Hunsur", "  ", 1),
 		"types":       strings.Replace(validAction, `["Data quality improvement"]`, `[]`, 1),
 		"otherText":   strings.Replace(validAction, `["Data quality improvement"]`, `["Other"]`, 1),
 		"expectedBy":  strings.Replace(validAction, "2026-12-31", "2026-01-01", 1),

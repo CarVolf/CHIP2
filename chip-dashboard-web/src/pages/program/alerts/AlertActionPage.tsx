@@ -69,7 +69,7 @@ function ActionForm({ target: geo, onDone }: { target: ActionTarget; onDone: () 
   const serverFields = create.error instanceof ApiError ? create.error.fields ?? {} : {}
   const errors = useMemo(() => {
     const e: Record<string, string> = {}
-    if (!responsible) e.responsible = "Choose who is responsible"
+    if (!responsible.trim()) e.responsible = "Enter who is responsible"
     if (types.length === 0) e.types = "Add at least one type of action"
     if (types.includes("Other") && !otherText.trim()) e.otherText = "Describe the other action"
     if (!initiatedOn) e.initiatedOn = "Pick a date"
@@ -149,18 +149,7 @@ function ActionForm({ target: geo, onDone }: { target: ActionTarget; onDone: () 
               <Input id="target" placeholder="Enter target value" maxLength={40} value={target} onChange={(e) => setTarget(e.target.value)} />
             </Field>
             <Field id="responsible" label="Who is responsible" error={show("responsible")}>
-              <Select value={responsible} onValueChange={setResponsible}>
-                <Select.Trigger id="responsible" aria-invalid={!!show("responsible")}>
-                  <Select.Value placeholder="Select responsible" />
-                </Select.Trigger>
-                <Select.Content className="z-50">
-                  {options.data.responsible.map((r) => (
-                    <Select.Item key={r} value={r}>
-                      {r}
-                    </Select.Item>
-                  ))}
-                </Select.Content>
-              </Select>
+              <Input id="responsible" placeholder="Name and role" maxLength={100} value={responsible} onChange={(e) => setResponsible(e.target.value)} aria-invalid={!!show("responsible")} />
             </Field>
             <Field id="type" label="Type of action" error={show("types")}>
               <Select value="" onValueChange={(v) => !types.includes(v) && setTypes([...types, v])}>

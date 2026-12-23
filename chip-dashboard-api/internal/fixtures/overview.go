@@ -1,7 +1,8 @@
 package fixtures
 
 // Static State Overview content that the prototype hard-codes in its markup
-// (not in its data constants). Kept here so the UI holds no copy.
+// (not in its data constants). Kept here so the UI holds no copy. It is shown
+// for every state, so unlike the prototype it names no places or times.
 
 type Hero struct {
 	Summary     string  `json:"summary"`
@@ -43,9 +44,9 @@ var QuickActions = []string{"Add Survey", "Register Beneficiary", "Assign Task",
 var InsightsGeneratedAt = "06:40 IST"
 
 var Insights = []Insight{
-	{"Full immunization coverage rose 8.2 pp year-on-year, led by Udupi and Dakshina Kannada.", "good"},
+	{"Full immunization coverage rose 8.2 pp year-on-year, led by two districts.", "good"},
 	{"Maternal mortality fell in 5 districts after the HRP escalation protocol went live.", "good"},
-	{"3 districts — Yadgir, Raichur, Kalaburagi — are more than 12 pp below the ANC4+ floor.", "bad"},
+	{"3 districts are more than 12 pp below the ANC4+ floor.", "bad"},
 	{"High-risk pregnancy registrations are up 6% week-on-week; screening capacity is the likely driver.", "info"},
 }
 
@@ -56,16 +57,16 @@ var RecommendedActions = []string{
 }
 
 var Attention = []AttentionItem{
-	{"4 critical alerts — severe anaemia in ANC cohort", "Kalaburagi, Yadgir · 22 min ago", "critical"},
+	{"4 critical alerts — severe anaemia in ANC cohort", "2 districts", "critical"},
 	{"9 monthly reports delayed past due date", "7 blocks across 3 districts", "warning"},
 	{"128 incentive claims awaiting your approval", "₹4.82L total · AAM Q4 cycle", "warning"},
 	{"Measles–Rubella round begins in 6 days", "Microplans pending from 4 districts", "info"},
 }
 
 var RecentActivity = []ActivityItem{
-	{"ASHA Lakshmi B. onboarded at PHC Hunsur", "EMP-KA-20234 · 4 min ago", "user"},
-	{"Digital Health Survey completed — 412 households", "Belagavi · Athani block · 18 min ago", "survey"},
-	{"Immunization register updated for 86 children", "Sub Center Kadur · 41 min ago", "immunization"},
-	{"Master Report submitted by DHO Mysuru", "Q1 FY 2026–27 · 1 hr ago", "report"},
-	{"Health facility HWC Bidadi onboarded", "Ramanagara · 2 hr ago", "facility"},
+	{"ASHA onboarded at a PHC", "Health workers", "user"},
+	{"Digital Health Survey completed — 412 households", "Digital Health Survey", "survey"},
+	{"Immunization register updated for 86 children", "Immunization", "immunization"},
+	{"Master Report submitted by a District Health Officer", "Q1 FY 2026–27", "report"},
+	{"Health and Wellness Centre onboarded", "Health facilities", "facility"},
 }

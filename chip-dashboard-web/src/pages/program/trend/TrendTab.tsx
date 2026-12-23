@@ -3,6 +3,7 @@ import { Checkbox, Label, Popover, Text, Tooltip, clx, toast } from "@medusajs/u
 import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useState } from "react"
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis, type LabelProps } from "recharts"
+import { useIsSampleData } from "@/components/SampleDataNotice"
 import { Card, ErrorState, Segmented, SkeletonBlock } from "@/components/ui"
 import { useGeo, useMeta, useTrend } from "@/lib/api"
 import { formatAxis, formatInt, formatLongDate, formatTick, formatTipDate, parseDay, toDay } from "@/lib/format"
@@ -366,6 +367,7 @@ function CustomRange({ asOf, value, active, onApply }: { asOf: string; value: { 
 }
 
 function DownloadMenu({ data, slots, names, label }: { data: TrendData | undefined; slots: string[]; names: Record<string, string>; label: string }) {
+  const sample = useIsSampleData()
   const csv = () => {
     if (!data) return
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
@@ -373,7 +375,7 @@ function DownloadMenu({ data, slots, names, label }: { data: TrendData | undefin
     data.dates.forEach((d, i) => lines.push([d, ...slots.map((k) => Math.round(data.series[k]?.[i] ?? 0))].map(esc).join(",")))
     const a = document.createElement("a")
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }))
-    a.download = `${label} trend ${data.range}.csv`.replace(/\s+/g, "_")
+    a.download = `${label} trend ${data.range}${sample ? " (sample data)" : ""}.csv`.replace(/\s+/g, "_")
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }

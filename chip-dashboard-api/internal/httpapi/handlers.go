@@ -53,6 +53,7 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 		"defaultState": u.State,
 		"programs":     programs,
 		"asOf":         fixtures.AsOf.Format(time.DateOnly),
+		"sampleData":   fixtures.SampleData,
 	})
 }
 
@@ -62,7 +63,7 @@ func (s *Server) handleNotifications(w http.ResponseWriter, _ *http.Request) {
 
 func (s *Server) handleActionOptions(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"responsible": s.data.Responsible(),
+		"responsible": s.data.Responsible(), // sample names; no longer used by the web app
 		"types":       s.data.ActionTypeOptions(),
 	})
 }
@@ -569,13 +570,13 @@ func (s *Server) validateAction(req *createActionReq) map[string]string {
 	if utf8.RuneCountInString(req.Target) > 40 {
 		errs["target"] = "at most 40 characters"
 	}
-	if !slices.Contains(s.data.Responsible(), req.Responsible) {
-		errs["responsible"] = "choose who is responsible"
+	if !validText(req.Responsible, 100) {
+		errs["responsible"] = "enter who is responsible, at most 100 characters"
 	}
 	// Postgres can't store NUL characters or the year 0.
 	for field, v := range map[string]string{
 		"indicator": req.Indicator, "geography.name": req.Geography.Name, "geography.value": req.Geography.Value,
-		"target": req.Target, "otherText": req.OtherText,
+		"target": req.Target, "responsible": req.Responsible, "otherText": req.OtherText,
 	} {
 		if strings.ContainsRune(v, 0) {
 			errs[field] = "contains an invalid character"
@@ -622,7 +623,7 @@ func (s *Server) handleCreateAction(w http.ResponseWriter, r *http.Request, sc s
 		State: sc.key, Program: req.Program, Indicator: strings.TrimSpace(req.Indicator),
 		Geography:   store.Geography{Name: strings.TrimSpace(req.Geography.Name), Level: req.Geography.Level, Value: strings.TrimSpace(req.Geography.Value)},
 		InitiatedOn: req.InitiatedOn, ExpectedBy: req.ExpectedBy, Target: strings.TrimSpace(req.Target),
-		Responsible: req.Responsible, Types: req.Types, OtherText: strings.TrimSpace(req.OtherText),
+		Responsible: strings.TrimSpace(req.Responsible), Types: req.Types, OtherText: strings.TrimSpace(req.OtherText),
 		CreatedBy: store.Creator{ID: currentUser(r).ID, Name: currentUser(r).Name},
 	})
 	if err != nil {
