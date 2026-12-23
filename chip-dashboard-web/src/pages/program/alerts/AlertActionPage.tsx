@@ -5,11 +5,11 @@ import { useMemo, useState, type FormEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { ErrorState, SkeletonBlock } from "@/components/ui"
 import { ApiError, useActionOptions, useCreateAction, useMeta } from "@/lib/api"
+import { localToday } from "@/lib/format"
 import type { GeoLevel } from "@/lib/types"
 import { useProgramCtx } from "../ProgramLayout"
 
 const LEVELS: GeoLevel[] = ["State", "Division", "District", "Taluk", "Block", "PHC"]
-const todayISO = () => new Date().toISOString().slice(0, 10)
 const yearEnd = () => `${new Date().getFullYear()}-12-31`
 
 export type ActionTarget = { name: string; level: GeoLevel; value: string; indicator: string }
@@ -58,7 +58,7 @@ function ActionForm({ target: geo, onDone }: { target: ActionTarget; onDone: () 
   const { indicator } = geo
   const geography = { name: geo.name, level: geo.level, value: geo.value }
 
-  const [initiatedOn, setInitiatedOn] = useState(todayISO)
+  const [initiatedOn, setInitiatedOn] = useState(localToday)
   const [expectedBy, setExpectedBy] = useState(yearEnd)
   const [target, setTarget] = useState("")
   const [responsible, setResponsible] = useState("")

@@ -37,11 +37,11 @@ export const programIcon = (key: string): Icon => PROGRAM_ICONS[key] ?? ListChec
 /** Sidebar order follows the prototype. */
 export const PROGRAM_ORDER = ["dhs", "fp", "mh", "ncd", "ch", "larvae", "sicklecell", "imm"]
 
-export type NavLinkDef = { key: string; label: string; icon: Icon; badge?: number }
+export type NavLinkDef = { key: string; label: string; icon: Icon }
 
 export const OPERATIONS: NavLinkDef[] = [
   { key: "incentives", label: "Incentive Management", icon: Cash },
-  { key: "actions", label: "Action Tracker", icon: Target, badge: 14 },
+  { key: "actions", label: "Action Tracker", icon: Target },
   { key: "reports", label: "Reports", icon: DocumentText },
 ]
 
