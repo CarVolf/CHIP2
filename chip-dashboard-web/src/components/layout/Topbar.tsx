@@ -1,4 +1,4 @@
-import { ArrowDownTray, BellAlert, ChevronDown, Map, Moon, Sun } from "@medusajs/icons"
+import { ArrowDownTray, BarsThree, BellAlert, ChevronDown, Map, Moon, Sun } from "@medusajs/icons"
 import { Kbd, Popover, Text, toast } from "@medusajs/ui"
 import { DropdownMenu, Button, IconButton, Input } from "@/components/controls"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -7,7 +7,7 @@ import { useMeta, useNotifications } from "@/lib/api"
 import { useIsSampleData } from "@/components/SampleDataNotice"
 import { useTheme } from "@/lib/theme"
 
-export function Topbar({ title, sub }: { title: string; sub?: string }) {
+export function Topbar({ title, sub, onMenu }: { title: string; sub?: string; onMenu: () => void }) {
   const { state = "rajasthan" } = useParams()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -34,6 +34,9 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
 
   return (
     <header className="bg-ui-bg-base/90 border-ui-border-base sticky top-0 z-20 flex h-16 items-center gap-3 border-b px-3 backdrop-blur">
+      <IconButton variant="transparent" className="-mr-1 shrink-0 md:hidden" onClick={onMenu} aria-label="Open menu">
+        <BarsThree />
+      </IconButton>
       <div className="min-w-0">
         <Text weight="plus" className="truncate text-[17px] leading-tight">
           {title}
@@ -62,9 +65,10 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        {/* Phones have room for the title and two icons; the state is in the menu and Export only links to Reports so far. */}
         <DropdownMenu>
           <DropdownMenu.Trigger asChild>
-            <Button variant="secondary" size="small" aria-label={`State: ${stateName}`}>
+            <Button variant="secondary" size="small" className="hidden sm:inline-flex" aria-label={`State: ${stateName}`}>
               <Map />
               {stateName}
               <ChevronDown className="text-ui-fg-muted" />
@@ -91,7 +95,7 @@ export function Topbar({ title, sub }: { title: string; sub?: string }) {
 
         <DropdownMenu>
           <DropdownMenu.Trigger asChild>
-            <Button size="small">
+            <Button size="small" className="hidden sm:inline-flex">
               <ArrowDownTray />
               Export
             </Button>
@@ -151,7 +155,7 @@ function NotificationsButton() {
           {unread && <span className="bg-ui-tag-red-icon absolute right-1.5 top-1.5 size-2 rounded-full ring-2 ring-[var(--bg-base)]" />}
         </IconButton>
       </Popover.Trigger>
-      <Popover.Content align="end" className="w-[380px] p-0">
+      <Popover.Content align="end" className="w-[380px] max-w-[calc(100vw-24px)] p-0">
         <div className="flex items-center justify-between px-4 py-3">
           <Text weight="plus">{sample ? "Sample notifications" : "Notifications"}</Text>
           <Button variant="transparent" size="small" onClick={markAll} disabled={!unread}>

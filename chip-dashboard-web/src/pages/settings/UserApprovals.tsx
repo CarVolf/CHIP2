@@ -52,7 +52,7 @@ function AdminUsers({ me }: { me: User | null | undefined }) {
             Review registration requests for your state and manage who can sign in.
           </Text>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Segmented
             label="Account status"
             options={TABS.map((t) => ({ value: t.value, label: t.value === "pending" && pendingCount ? `${t.label} (${pendingCount})` : t.label }))}
