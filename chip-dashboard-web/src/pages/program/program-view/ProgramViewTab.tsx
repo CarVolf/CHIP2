@@ -15,6 +15,9 @@ const GROUP_COLORS = ["var(--tag-blue-icon)", "var(--tag-green-icon)", "var(--ta
 const STATUS_LABEL = { better: "Better", average: "Average", low: "Low" } as const
 const PAGE = 15
 
+/** A district's value as shown in the table, on the map and in actions raised from it. */
+const rowValue = (data: IndicatorData, r: IndicatorData["rows"][number]) => (data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct))
+
 export function ProgramViewTab() {
   const { state, program } = useProgramCtx()
   const sample = useIsSampleData()
@@ -209,7 +212,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
                     <div className="w-24">
                       <ProgressBar value={r.pct} color={tint(STATUS_COLORS[r.status], 60)} track="var(--bg-component)" height={5} />
                     </div>
-                    <span className="tabular text-xs">{data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct)}</span>
+                    <span className="tabular text-xs">{rowValue(data, r)}</span>
                   </div>
                 </Table.Cell>
                 <Table.Cell>
@@ -221,7 +224,7 @@ function IndicatorTable({ data, program }: { data: IndicatorData; program: Progr
                       size="small"
                       variant="transparent"
                       aria-label={`Initiate action for ${r.district}`}
-                      onClick={() => setActionFor({ name: r.district, level: "District", value: `${Math.round(r.pct)}%`, indicator: data.name })}
+                      onClick={() => setActionFor({ name: r.district, level: "District", value: rowValue(data, r), indicator: data.name })}
                     >
                       <Target className="text-ui-fg-interactive" />
                     </IconButton>
@@ -258,7 +261,7 @@ function IndicatorMap({ state, data }: { state: string; data: IndicatorData }) {
   for (const r of data.rows)
     styles[r.district] = {
       fill: tint(STATUS_COLORS[r.status], 42),
-      label: `${data.isSexRatio ? `${Math.round(r.pct * 10)} : 1000` : formatPct(r.pct)} · ${STATUS_LABEL[r.status]}`,
+      label: `${rowValue(data, r)} · ${STATUS_LABEL[r.status]}`,
     }
   return (
     <div className="px-3 pb-3">
