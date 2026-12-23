@@ -1,6 +1,5 @@
-import { ArrowDownMini, ChevronDown } from "@medusajs/icons"
+import { ArrowDownMini } from "@medusajs/icons"
 import { Text, clx } from "@medusajs/ui"
-import { DropdownMenu, Button } from "@/components/controls"
 import { useState } from "react"
 import { Card, ProgressBar, Segmented, STATUS_COLORS, STATUS_INK, tint } from "@/components/ui"
 import { useCascade, useMeta } from "@/lib/api"
@@ -10,6 +9,12 @@ import { useProgramCtx } from "../ProgramLayout"
 
 type Stage = { name: string; value: number }
 type Compare = "off" | "period" | "cascade"
+
+/**
+ * The API has one set of stage values, so there is no period to choose: they
+ * are shown as "This month" and "Previous period" compares with last month.
+ */
+const PERIOD = 0
 
 const CAT_COLORS = ["var(--tag-blue-icon)", "var(--tag-purple-icon)", "var(--tag-green-icon)"]
 
@@ -24,7 +29,6 @@ export function CascadeTab() {
   const { data: meta } = useMeta()
   const stateName = meta?.states.find((s) => s.key === state)?.name ?? ""
   const [cat, setCat] = useState(0)
-  const [period, setPeriod] = useState(0)
   const [compare, setCompare] = useState<Compare>("off")
 
   const cascade = program.cascades[Math.min(cat, program.cascades.length - 1)]!
@@ -35,8 +39,7 @@ export function CascadeTab() {
   const other = program.cascades.length > 1 ? program.cascades[(cat + 1) % program.cascades.length] : undefined
 
   // Only the previous-period values are needed (for "Previous period" compare).
-  const previous = useCascade(state, program.key, cascade.index, 1, period)
-
+  const previous = useCascade(state, program.key, cascade.index, 1, PERIOD)
 
   const compareOptions = [
     { value: "off" as const, label: "No compare" },
@@ -59,26 +62,11 @@ export function CascadeTab() {
             Cascade View
           </Text>
           <Text size="xsmall" className="text-ui-fg-subtle">
-            {program.label} · {stateName} · {program.cascadePeriods[period]}
+            {program.label} · {stateName} · {program.cascadePeriods[PERIOD]}
           </Text>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented label="Compare" size="small" options={compareOptions} value={compare} onChange={setCompare} />
-          <DropdownMenu>
-            <DropdownMenu.Trigger asChild>
-              <Button variant="secondary" size="small">
-                {program.cascadePeriods[period]}
-                <ChevronDown className="text-ui-fg-muted" />
-              </Button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content align="end">
-              {program.cascadePeriods.map((p, i) => (
-                <DropdownMenu.Item key={p} onClick={() => setPeriod(i)} className={clx(i === period && "text-ui-fg-interactive font-medium")}>
-                  {p}
-                </DropdownMenu.Item>
-              ))}
-            </DropdownMenu.Content>
-          </DropdownMenu>
         </div>
       </Card>
 
@@ -154,7 +142,7 @@ export function CascadeTab() {
             <Funnel
               stages={stages}
               previous={compare === "period" ? previous.data?.previous : undefined}
-              previousLabel={["Last month", "Month before", "Previous quarter", "Previous 6 months", "Last year"][period]}
+              previousLabel="Last month"
             />
             {compare === "cascade" && other && (
               <div>
