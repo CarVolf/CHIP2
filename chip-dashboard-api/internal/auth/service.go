@@ -151,7 +151,8 @@ type LoginResult struct {
 }
 
 // Login checks credentials and opens a session. Account status is only
-// revealed after the password has been verified.
+// revealed after the password has been verified. ErrLocked must not be shown
+// to the client: only existing accounts lock, so it would reveal them.
 func (s *Service) Login(ctx context.Context, email, password, userAgent, ip string) (*LoginResult, error) {
 	now := s.now()
 	if len(password) > MaxPasswordLen*4 {
@@ -166,6 +167,7 @@ func (s *Service) Login(ctx context.Context, email, password, userAgent, ip stri
 		return nil, err
 	}
 	if u.lockedUntil != nil && now.Before(*u.lockedUntil) {
+		_, _ = VerifyPassword(password, dummyHash) // equalise timing
 		return nil, ErrLocked
 	}
 	ok, err := VerifyPassword(password, u.passwordHash)
@@ -173,7 +175,7 @@ func (s *Service) Login(ctx context.Context, email, password, userAgent, ip stri
 		return nil, err
 	}
 	if !ok {
-		if err := s.Store.RecordLoginFailure(ctx, u.ID, MaxFailedLogins, now.Add(LockoutDuration)); err != nil {
+		if err := s.Store.RecordLoginFailure(ctx, u.ID, MaxFailedLogins, now, now.Add(LockoutDuration)); err != nil {
 			return nil, err
 		}
 		return nil, ErrInvalidCredentials

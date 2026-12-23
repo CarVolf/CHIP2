@@ -73,9 +73,10 @@ type Store interface {
 	ListUsers(ctx context.Context, state string, status Status) ([]User, error)
 	ReviewUser(ctx context.Context, id int64, status Status, role string, reviewer int64) (*User, error)
 
-	// RecordLoginFailure increments the failure count and, once it reaches
+	// RecordLoginFailure increments the failure count (starting afresh if an
+	// earlier lock has expired by now) and, once it reaches
 	// maxFailures, locks the account until lockUntil.
-	RecordLoginFailure(ctx context.Context, id int64, maxFailures int, lockUntil time.Time) error
+	RecordLoginFailure(ctx context.Context, id int64, maxFailures int, now, lockUntil time.Time) error
 	RecordLoginSuccess(ctx context.Context, id int64, at time.Time) error
 
 	CreateSession(ctx context.Context, s Session) error

@@ -132,13 +132,15 @@ func TestLoginLockout(t *testing.T) {
 			t.Fatalf("attempt %d = %d", i, rec.Code)
 		}
 	}
-	// Locked now — even the right password is refused for a while.
-	if rec, body := doAs(t, ts, "", http.MethodPost, "/api/v1/auth/login", `{"email":"asha@rj.gov.in","password":"correct horse battery"}`); rec.Code != http.StatusTooManyRequests || code(body) != "locked" {
-		t.Fatalf("after lockout = %d %v", rec.Code, body)
+	// Locked now: even the right password is refused, and the answer is
+	// identical to the one for an unknown email (no enumeration).
+	locked, _ := doAs(t, ts, "", http.MethodPost, "/api/v1/auth/login", `{"email":"asha@rj.gov.in","password":"correct horse battery"}`)
+	unknown, body := doAs(t, ts, "", http.MethodPost, "/api/v1/auth/login", `{"email":"ghost@rj.gov.in","password":"whatever12345"}`)
+	if unknown.Code != http.StatusUnauthorized || code(body) != "invalid_credentials" {
+		t.Fatalf("unknown email = %d %v", unknown.Code, body)
 	}
-	// Unknown emails get the same "invalid" answer as wrong passwords.
-	if rec, body := doAs(t, ts, "", http.MethodPost, "/api/v1/auth/login", `{"email":"ghost@rj.gov.in","password":"whatever12345"}`); rec.Code != http.StatusUnauthorized || code(body) != "invalid_credentials" {
-		t.Fatalf("unknown email = %d %v", rec.Code, body)
+	if locked.Code != unknown.Code || locked.Body.String() != unknown.Body.String() {
+		t.Fatalf("locked = %d %s, unknown = %d %s; must be identical", locked.Code, locked.Body, unknown.Code, unknown.Body)
 	}
 }
 

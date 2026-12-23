@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"strconv"
@@ -236,6 +237,9 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+var invalidLoginMessage = fmt.Sprintf("Incorrect email or password. After %d wrong attempts, sign-in is paused for %d minutes.",
+	auth.MaxFailedLogins, int(auth.LockoutDuration.Minutes()))
+
 type loginReq struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
@@ -251,10 +255,13 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.auth.Login(r.Context(), req.Email, req.Password, r.UserAgent(), clientIP(r))
 	switch {
-	case errors.Is(err, auth.ErrInvalidCredentials):
-		writeError(w, http.StatusUnauthorized, "invalid_credentials", "Incorrect email or password.")
-	case errors.Is(err, auth.ErrLocked):
-		writeError(w, http.StatusTooManyRequests, "locked", "Too many failed attempts. Try again in 15 minutes.")
+	case errors.Is(err, auth.ErrInvalidCredentials), errors.Is(err, auth.ErrLocked):
+		// Same answer for a wrong password, an unknown email and a locked
+		// account, so none of them reveals whether the account exists.
+		if errors.Is(err, auth.ErrLocked) {
+			s.log.Warn("login refused: account locked", "ip", clientIP(r))
+		}
+		writeError(w, http.StatusUnauthorized, "invalid_credentials", invalidLoginMessage)
 	case errors.Is(err, auth.ErrPending):
 		writeError(w, http.StatusForbidden, "pending_approval", "Your registration is waiting for approval by a State Admin.")
 	case errors.Is(err, auth.ErrRejected):
