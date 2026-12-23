@@ -1,30 +1,36 @@
 import { ArrowPath, ChevronLeftMini, ChevronRightMini, Target } from "@medusajs/icons"
-import { StatusBadge, Table, Text, Tooltip } from "@medusajs/ui"
+import { StatusBadge, Table, Text, Tooltip, toast } from "@medusajs/ui"
 import { useMemo, useState } from "react"
 import { useParams } from "react-router"
-import { IconButton, Input, Select } from "@/components/controls"
+import { Button, IconButton, Input, Select } from "@/components/controls"
 import { usePageHeader } from "@/components/layout/AppShell"
 import { Card, EmptyState, ErrorState, Segmented, SkeletonBlock } from "@/components/ui"
-import { MAX_ACTIONS, useActions, useMeta } from "@/lib/api"
+import { MAX_ACTIONS, useActions, useMe, useMeta, useSetActionStatus } from "@/lib/api"
 import { formatLongDate, localToday } from "@/lib/format"
-import type { Action } from "@/lib/types"
+import { isAdmin } from "@/pages/settings/SettingsPage"
+import type { Action, User } from "@/lib/types"
 
 const PAGE = 15
 const ALL = "all"
-type View = "all" | "overdue"
+type View = "open" | "overdue" | "done"
 
 const isOverdue = (a: Action, today: string) => a.status === "open" && a.expectedBy < today
-const raisedFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
-/** Actions raised from critical alerts and district tables, soonest due first. Read-only for now. */
+const inView = (a: Action, view: View, today: string) => (view === "overdue" ? isOverdue(a, today) : a.status === view)
+/** Same rule as the API: the person who raised it, or a State Admin. */
+const canChange = (a: Action, me: User | null | undefined) => !!me && (a.createdBy.id === me.id || isAdmin(me))
+
+/** Actions raised from critical alerts and district tables: open ones soonest due first, done ones latest first. */
 export function ActionTrackerPage() {
   const { state = "" } = useParams()
   const { data: meta } = useMeta()
+  const { data: me } = useMe()
   const { data, error, refetch, isFetching } = useActions(state, { refetchOnMount: "always" })
   const stateName = meta?.states.find((s) => s.key === state)?.name
   usePageHeader("Action Tracker", stateName && `Actions raised in ${stateName}`)
 
-  const [view, setView] = useState<View>("all")
+  const [view, setView] = useState<View>("open")
   const [program, setProgram] = useState(ALL)
   const [q, setQ] = useState("")
   const [page, setPage] = useState(0)
@@ -43,11 +49,11 @@ export function ActionTrackerPage() {
     return (data ?? [])
       .filter(
         (a) =>
-          (view === "all" || isOverdue(a, today)) &&
+          inView(a, view, today) &&
           (program === ALL || a.program === program) &&
           (!needle || [a.indicator, a.geography.name, a.responsible, a.createdBy.name].some((s) => s.toLowerCase().includes(needle))),
       )
-      .sort((a, b) => a.expectedBy.localeCompare(b.expectedBy) || b.createdAt.localeCompare(a.createdAt))
+      .sort((a, b) => (view === "done" ? (b.closedAt ?? "").localeCompare(a.closedAt ?? "") : 0) || a.expectedBy.localeCompare(b.expectedBy) || b.createdAt.localeCompare(a.createdAt))
   }, [data, view, program, q, today])
 
   const pages = Math.max(1, Math.ceil(rows.length / PAGE))
@@ -59,8 +65,9 @@ export function ActionTrackerPage() {
         <Segmented
           label="Show"
           options={[
-            { value: "all", label: "All" },
+            { value: "open", label: "Open" },
             { value: "overdue", label: overdue ? `Overdue (${overdue})` : "Overdue" },
+            { value: "done", label: "Done" },
           ]}
           value={view}
           onChange={filter<View>(setView)}
@@ -104,7 +111,7 @@ export function ActionTrackerPage() {
             Open a programme's Critical Alerts, choose a place and select Initiate action. It will be listed here.
           </EmptyState>
         ) : rows.length === 0 ? (
-          <EmptyState icon={<Target />} title={view === "overdue" && !q.trim() && program === ALL ? "Nothing is overdue" : "No actions match these filters"} />
+          <EmptyState icon={<Target />} title={q.trim() || program !== ALL ? "No actions match these filters" : { open: "No open actions", overdue: "Nothing is overdue", done: "No actions are done yet" }[view]} />
         ) : (
           <>
             <div className="overflow-x-auto">
@@ -116,20 +123,21 @@ export function ActionTrackerPage() {
                     <Table.HeaderCell>Indicator</Table.HeaderCell>
                     <Table.HeaderCell>Geography</Table.HeaderCell>
                     <Table.HeaderCell>Responsible · Action</Table.HeaderCell>
-                    <Table.HeaderCell>Raised by</Table.HeaderCell>
+                    <Table.HeaderCell>{view === "done" ? "Closed by" : "Raised by"}</Table.HeaderCell>
+                    <Table.HeaderCell className="bg-ui-bg-subtle sticky right-0" aria-label="Change status" />
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {rows.slice(p * PAGE, p * PAGE + PAGE).map((a) => (
-                    <ActionRow key={a.id} a={a} program={programName(a.program)} overdue={isOverdue(a, today)} />
+                    <ActionRow key={a.id} a={a} program={programName(a.program)} overdue={isOverdue(a, today)} state={state} editable={canChange(a, me)} />
                   ))}
                 </Table.Body>
               </Table>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3">
               <Text size="xsmall" className="text-ui-fg-subtle tabular">
-                {p * PAGE + 1}–{Math.min(rows.length, p * PAGE + PAGE)} of {rows.length} · soonest due first
-                {data.length >= MAX_ACTIONS && ` · only the ${MAX_ACTIONS} most recently raised actions are loaded`}
+                {p * PAGE + 1}–{Math.min(rows.length, p * PAGE + PAGE)} of {rows.length} · {view === "done" ? "latest first" : "soonest due first"}
+                {data.length >= MAX_ACTIONS && ` · only ${MAX_ACTIONS} actions are loaded, open ones first`}
               </Text>
               <div className="flex items-center gap-2">
                 <Text size="xsmall" className="text-ui-fg-subtle tabular">
@@ -150,12 +158,22 @@ export function ActionTrackerPage() {
   )
 }
 
-function ActionRow({ a, program, overdue }: { a: Action; program: string; overdue: boolean }) {
+function ActionRow({ a, program, overdue, state, editable }: { a: Action; program: string; overdue: boolean; state: string; editable: boolean }) {
+  const setStatus = useSetActionStatus(state)
+  const done = a.status === "done"
+  const change = () =>
+    setStatus.mutate(
+      { id: a.id, status: done ? "open" : "done" },
+      {
+        onSuccess: () => toast.success(done ? "Action reopened" : "Action marked as done", { description: `${a.indicator} · ${a.geography.name}` }),
+        onError: (e) => toast.error("Couldn't update the action", { description: e.message }),
+      },
+    )
   const types = a.types.map((t) => (t === "Other" && a.otherText ? `Other: ${a.otherText}` : t)).join(", ")
   return (
     <Table.Row>
       <Table.Cell className="py-2">
-        <StatusBadge color={overdue ? "red" : a.status === "open" ? "blue" : "grey"}>{overdue ? "Overdue" : a.status === "open" ? "Open" : a.status}</StatusBadge>
+        <StatusBadge color={done ? "green" : overdue ? "red" : "blue"}>{done ? "Done" : overdue ? "Overdue" : "Open"}</StatusBadge>
       </Table.Cell>
       <Table.Cell className="tabular whitespace-nowrap py-2">{formatLongDate(a.expectedBy)}</Table.Cell>
       <Table.Cell className="py-2">
@@ -168,7 +186,18 @@ function ActionRow({ a, program, overdue }: { a: Action; program: string; overdu
         <TwoLines main={a.responsible} sub={types} />
       </Table.Cell>
       <Table.Cell className="py-2">
-        <TwoLines main={a.createdBy.name} sub={raisedFmt.format(new Date(a.createdAt))} />
+        {a.closedBy && a.closedAt ? (
+          <TwoLines main={a.closedBy.name} sub={dateFmt.format(new Date(a.closedAt))} />
+        ) : (
+          <TwoLines main={a.createdBy.name} sub={dateFmt.format(new Date(a.createdAt))} />
+        )}
+      </Table.Cell>
+      <Table.Cell className="bg-ui-bg-base sticky right-0 py-2 text-right">
+        {editable && (
+          <Button size="small" variant="secondary" className="whitespace-nowrap" onClick={change} isLoading={setStatus.isPending} aria-label={`${done ? "Reopen" : "Mark done"}: ${a.indicator}, ${a.geography.name}`}>
+            {done ? "Reopen" : "Mark done"}
+          </Button>
+        )}
       </Table.Cell>
     </Table.Row>
   )
