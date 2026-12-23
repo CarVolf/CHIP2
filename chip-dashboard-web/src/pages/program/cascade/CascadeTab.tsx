@@ -121,7 +121,7 @@ export function CascadeTab() {
           </div>
           <div className="border-ui-border-base mx-3 mt-auto border-t pb-3 pt-3">
             <Text size="xsmall" weight="plus" className="text-ui-fg-muted uppercase tracking-wider">
-              Stage vs target
+              Compared with previous stage
             </Text>
             <ul className="text-ui-fg-subtle mt-2 flex flex-col gap-1.5 text-xs">
               <li className="flex items-center gap-2"><span className="size-2 rounded-full" style={{ background: tint(STATUS_COLORS.ok, 62) }} />On track · 90% and above</li>
@@ -185,9 +185,11 @@ function Funnel({ stages, previous, previousLabel }: { stages: Stage[]; previous
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-[13px] font-medium">{s.name}</span>
-                <span className="rounded-md px-2 py-px text-[10.5px] font-semibold" style={{ background: tint(STATUS_COLORS[tone], 20), color: STATUS_INK[tone] }}>
-                  {vs}% vs target
-                </span>
+                {i > 0 && (
+                  <span className="rounded-md px-2 py-px text-[10.5px] font-semibold" style={{ background: tint(STATUS_COLORS[tone], 20), color: STATUS_INK[tone] }}>
+                    {vs}% of previous stage
+                  </span>
+                )}
               </span>
               <span className="mt-1.5 block">
                 <ProgressBar value={(s.value / top) * 100} color={tint(STATUS_COLORS[tone], 62)} track="var(--bg-component)" height={6} />
@@ -213,7 +215,7 @@ function Funnel({ stages, previous, previousLabel }: { stages: Stage[]; previous
             </span>
             <span className="shrink-0 text-right">
               <span className="tabular block text-[17px] font-semibold">{formatShort(s.value)}</span>
-              <span className="text-ui-fg-muted tabular block text-[11px]">Target {formatShort(prev)}</span>
+              {i > 0 && <span className="text-ui-fg-muted tabular block text-[11px]">from {formatShort(prev)}</span>}
             </span>
           </>
         )
